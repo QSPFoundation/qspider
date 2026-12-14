@@ -1,13 +1,19 @@
 import { atom } from 'xoid';
 import { qspApi$ } from './qsp-engine';
 import { releaseWatchStop, resetWatchBaseline, setWatchActive, snapshotAfterRun, snapshotAtStop } from './debug-watch';
-import { followRun, isActionStep, placeStep, settleRun, type ActionRun, type StepPlace } from './action-run';
+import { isActionStep, placeStep, settleRun, stepLine, type ActionRun, type StepPlace } from './action-run';
 import { placeCodeLines } from './code-search';
 
+/**
+ * A step the engine reports: its code and where it runs. `loc` is '' for code the player runs (a link, a bound
+ * input). `line` is the line of the location or base action code, or the line other code runs from; `localLine` is
+ * the line in that other code (DYNAMIC, a dynamic action, code the player runs), 0 for the location's own code.
+ */
 export interface DebugRecord {
   code: string;
   loc: string;
   line: number;
+  localLine: number;
   actIndex: number;
 }
 
@@ -58,6 +64,8 @@ export interface DebugState {
   actionRun: ActionRun | null;
   /** Where the current step belongs. */
   stepPlace: StepPlace;
+  /** The lines of the code block a step placed as 'code' runs in (by line number); empty for other steps. */
+  stepCode: string[];
   codeView: CodeView;
 }
 
@@ -75,6 +83,7 @@ export const debugState$ = atom<DebugState>({
   autoPauseOnLinks: false,
   actionRun: null,
   stepPlace: 'location',
+  stepCode: [],
   codeView: { kind: 'location' },
 });
 
@@ -172,12 +181,12 @@ debugPanelSize$.subscribe((size) => persistPanelSize(getLocalStorage(), size));
  * With a line it stops at that line of its code: the action's code (`actionIndex`, a base action of the location,
  * as the step's `actIndex` counts) or else the location code (`actIndex` -1): action lines are numbered from 1
  * within the action, so the same number in the location code is another line.
- * A line without an action index is a line of the location code: it never matches a step placed elsewhere
- * (`place` other than 'location', the default).
+ * A line never matches a step placed outside the location's own code (`place` other than 'location', the default):
+ * code run from that line (a DYNAMIC) is another block.
  */
 export function matchesBreakpoint(bp: DebugBreakpoint, record: DebugRecord, place: StepPlace = 'location'): boolean {
   if (!bp.enabled || bp.location !== record.loc) return false;
-  if (bp.line !== undefined && bp.actionIndex === undefined && place !== 'location') return false;
+  if (bp.line !== undefined && place !== 'location') return false;
   if (bp.line !== undefined && bp.line !== record.line) return false;
   if (bp.actionIndex !== undefined) return bp.actionIndex === record.actIndex;
   return bp.line === undefined || record.actIndex < 0;
@@ -195,9 +204,10 @@ function setEngineDebugMode(on: boolean): void {
   else api?.disableDebugMode();
 }
 
-function locationLines(name: string): string[] {
+/** The lines of the code block the engine runs now. */
+function runningCodeLines(): string[] {
   const api = qspApi$.value;
-  return api ? placeCodeLines(api.getLocationCode(name)) : [];
+  return api ? placeCodeLines(api.getCurrentCode()) : [];
 }
 
 function codeViewOf(place: StepPlace, run: ActionRun | null, current: CodeView): CodeView {
@@ -261,6 +271,7 @@ export const debugActions = {
         currentRecord: record,
         executionHistory: [...state.executionHistory.slice(-99), record],
         stepPlace: place,
+        stepCode: [],
         ...update(state),
       }));
 
@@ -273,17 +284,16 @@ export const debugActions = {
     // A run settles on its own first step: steps before it (`$ONACTSEL` of an unawaited select) are not its code.
     // A base action's steps (with an action index) are its own.
     const run = debugState$.value.actionRun;
-    if (run && !run.origin && (record.actIndex >= 0 || isActionStep(record, run.lines))) {
-      const settled = settleRun(run, record, locationLines(record.loc));
-      debugState$.update((s) => ({ ...s, actionRun: settled }));
+    if (run && run.loc === null && (record.actIndex >= 0 || isActionStep(record, run.lines))) {
+      debugState$.update((s) => ({ ...s, actionRun: settleRun(run, record) }));
     }
-    const settledRun = debugState$.value.actionRun;
-    const actionRun = settledRun && followRun(settledRun, record);
-    if (actionRun !== settledRun) debugState$.update((s) => ({ ...s, actionRun }));
+    const actionRun = debugState$.value.actionRun;
     const place = placeStep(record, actionRun);
-    showRecord(place, (s) => ({ codeView: codeViewOf(place, actionRun, s.codeView) }));
+    const stepCode = place === 'code' ? runningCodeLines() : [];
+    showRecord(place, (s) => ({ stepCode, codeView: codeViewOf(place, actionRun, s.codeView) }));
 
-    const pauseOnChange = snapshotAtStop(record);
+    // A change is named by the line its code block numbers it with, as the Execution tab shows the step.
+    const pauseOnChange = snapshotAtStop({ loc: record.loc, line: stepLine(record) });
     const state = debugState$.value;
     const shouldPause = pauseOnChange || state.breakpoints.some((bp) => matchesBreakpoint(bp, record, place));
 
@@ -292,34 +302,6 @@ export const debugActions = {
     } else {
       executeResume();
     }
-  },
-
-  setLinkExecution: (code: string, execute: () => void): void => {
-    if (!isDebugPanelOpen$.value) {
-      execute();
-      return;
-    }
-    const linkRecord: DebugRecord = {
-      code,
-      loc: '[EXEC Link]',
-      line: 0,
-      actIndex: -1,
-    };
-
-    debugState$.update((state) => ({
-      ...state,
-      currentRecord: linkRecord,
-      executionHistory: [...state.executionHistory.slice(-99), linkRecord],
-      stepPlace: 'location',
-      isPaused: true,
-    }));
-
-    debugResumeFunction$.set(() => {
-      debugState$.update((s) => ({ ...s, currentRecord: null }));
-      execute();
-      // After link execution, stay paused so QSP code triggered by the link also pauses
-      // User will need to resume/step again to continue
-    });
   },
 
   setLocations: (locations: string[]): void => {
@@ -356,7 +338,7 @@ export const debugActions = {
   beginActionRun: (index: number, name: string, lines: string[]): ActionRun | null => {
     const state = debugState$.value;
     if (!isDebugPanelOpen$.value || !state.isEnabled || state.actionRun) return null;
-    const run: ActionRun = { index, name, lines, loc: null, origin: null, locationLines: null, reentered: false };
+    const run: ActionRun = { index, name, lines, loc: null };
     startedRun = run;
     debugState$.update((s) => ({ ...s, actionRun: run }));
     return run;
@@ -377,6 +359,7 @@ export const debugActions = {
       ...state,
       actionRun: null,
       stepPlace: 'location',
+      stepCode: [],
       codeView: { kind: 'location' },
     }));
   },

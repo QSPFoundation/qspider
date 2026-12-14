@@ -215,15 +215,17 @@ export function resetWatchBaseline(): void {
 
 // The after-run hook: one engine watcher used as a tick, so its callback runs after every engine run. The watched
 // names themselves can't be the hook: a watcher sees only one cell, and an array's later items would slip by.
-// It relies on three internals of @qsp/wasm-engine 2.0.0 (qsp-api.js), so check them on every engine upgrade:
+// It relies on three internals of @qsp/wasm-engine 3.0.0 (qsp-api.js), so check them on every engine upgrade:
 // 1. `applyTypePrefix` returns a fresh `[]` for a `%` read of a variable that holds no tuple (and a tuple read
 //    builds a new array), so the watcher's `!==` comparison always sees a "change".
-// 2. `onRefresh` (the end of every run, and before a dialog or WAIT inside one) schedules
-//    `setTimeout(() => this.reportWatched(), 0)`, which calls every watcher.
+// 2. `onRefresh` (the end of every run, and before a dialog or WAIT inside one) calls `reportWatched()`, which calls
+//    every watcher, at once (not while a debug listener runs). The tick defers its snapshot by a macrotask, as engine
+//    2.0.0 did itself: a refresh before a dialog comes before the dialog's event, and the snapshot must see the
+//    dialog open to tell a mid-run refresh from the end of a run (`isDialogPending`).
 // Runs are frequent: qspider's counter calls `execCounter()` every 500 ms, so the tick fires at least that often
 // with nothing to report (see `takeSnapshot`: a clean after-run snapshot keeps the change marks).
-// 3. Watchers read through `readCached`, whose cache `clearCache()` empties at every `exec` start and end and every
-//    `notify`, so each report reads anew instead of returning the cached (same) array.
+// 3. Watchers read through `readCached`, whose cache `reportWatched()` empties first, so each report reads anew
+//    instead of returning the cached (same) array.
 // An upstream fix that compares tuple watcher values structurally (C12) would silence this tick: it would then fire
 // only on its first attach, and the watch list would stop refreshing after runs.
 const TICK_VARIABLE = '%QSPIDER_DEBUG_WATCH_TICK';
@@ -235,11 +237,18 @@ function attachTick(): void {
   const api = qspApi$.value;
   if (!active || !api || isRetiredEngine(api)) return;
   let initial = true; // the engine calls a new watcher at once; that is not a run
-  detachTick = api.watchVariable(TICK_VARIABLE, () => {
-    if (initial || isRetiredEngine(api)) return;
-    snapshotAfterRun();
+  let attached = true;
+  const detach = api.watchVariable(TICK_VARIABLE, () => {
+    if (initial) return;
+    setTimeout(() => {
+      if (attached && !isRetiredEngine(api)) snapshotAfterRun();
+    }, 0);
   });
   initial = false;
+  detachTick = () => {
+    attached = false;
+    detach();
+  };
 }
 
 /** Turns watching on (the panel opened) or off (it closed: no reads at all, and the after-run hook goes). */

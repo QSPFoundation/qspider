@@ -200,8 +200,8 @@ importers:
         specifier: ^2.0.0
         version: 2.0.0
       '@qsp/wasm-engine':
-        specifier: ^2.0.0
-        version: 2.0.0
+        specifier: ^3.0.0
+        version: 3.0.0
       '@radix-ui/colors':
         specifier: ^3.0.0
         version: 3.0.0
@@ -3256,8 +3256,8 @@ packages:
     resolution: {integrity: sha512-TSgJl0zenqyQUefqazdGItvHlbWS1meDzncRAzMQSF9Aq0Aqg9pJTda6/0hPjhrVgEDV0hFKBYBPP37MHcD38Q==}
     engines: {node: '>=14'}
 
-  '@qsp/wasm-engine@2.0.0':
-    resolution: {integrity: sha512-1zrI73gsCZRrUD5/U/4DG/OcOpXprWLd6fAocet0F/xkR73fSDmNVGWD4fC5zVbCLuK0pgclpo2QW3w/xmYUOg==}
+  '@qsp/wasm-engine@3.0.0':
+    resolution: {integrity: sha512-S8uPylEiFnkYXBW1ztqRM+rH9cuJa8HyUNPtSHUvSop08LQoN0ISkcauUeC818zbS/BE0OOjU4lrMSJSwoMANQ==}
 
   '@radix-ui/colors@3.0.0':
     resolution: {integrity: sha512-FUOsGBkHrYJwCSEtWRCIfQbZG7q1e6DgxCIOe1SUQzDe/7rXXeA47s8yCn6fuTNQAj1Zq4oTFi9Yjp3wzElcxg==}
@@ -15663,7 +15663,7 @@ snapshots:
 
   '@qsp/converters@2.0.0': {}
 
-  '@qsp/wasm-engine@2.0.0': {}
+  '@qsp/wasm-engine@3.0.0': {}
 
   '@radix-ui/colors@3.0.0': {}
 

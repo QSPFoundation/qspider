@@ -9,6 +9,7 @@ import {
   debugActions,
   codeInspectorActions,
   getCurrentActionCode,
+  stepLine,
   type LocationInfo,
 } from '@qspider/game-state';
 import { MonacoCodeViewer } from './monaco-code-viewer';
@@ -36,6 +37,7 @@ export const CodeViewer: React.FC = () => {
       const recordChanged =
         lastCurrentRecord?.loc !== debugState.currentRecord.loc ||
         lastCurrentRecord?.line !== debugState.currentRecord.line ||
+        lastCurrentRecord?.localLine !== debugState.currentRecord.localLine ||
         lastCurrentRecord?.actIndex !== debugState.currentRecord.actIndex;
 
       if (recordChanged) {
@@ -57,20 +59,6 @@ export const CodeViewer: React.FC = () => {
 
   useEffect(() => {
     if (debugState.selectedLocation) {
-      // Special case for EXEC Link - show the code directly without fetching
-      if (debugState.selectedLocation === '[EXEC Link]') {
-        setLocationInfo({
-          name: '[EXEC Link]',
-          code: debugState.currentRecord?.code ? [debugState.currentRecord.code] : [],
-          actions: [],
-          actionNames: [],
-          description: '',
-        });
-        setLoading(false);
-        setSelectedCodeType('location');
-        return;
-      }
-
       setLoading(true);
       codeInspectorActions.getLocationInfo(debugState.selectedLocation).then((info) => {
         setLocationInfo(info);
@@ -80,9 +68,9 @@ export const CodeViewer: React.FC = () => {
     } else {
       setLocationInfo(null);
     }
-  }, [debugState.selectedLocation, debugState.currentRecord]);
+  }, [debugState.selectedLocation]);
 
-  const { codeView, actionRun, currentRecord, stepPlace } = debugState;
+  const { codeView, actionRun, currentRecord, stepPlace, stepCode } = debugState;
   const viewedActionIndex = codeView.kind === 'current-action' ? codeView.index : null;
   // The run that the viewed action is: its saved code survives a `cla`. A step followed into the run shows it whatever
   // the list holds now; an entry picked from a list changed under the run is the run only by name: another action at
@@ -118,20 +106,22 @@ export const CodeViewer: React.FC = () => {
         code={display.code}
         language={display.language}
         title={t('Current action: {{name}}', { name })}
-        currentLine={viewedRun && stepPlace === 'action' ? currentRecord?.line : undefined}
+        currentLine={viewedRun && stepPlace === 'action' && currentRecord ? stepLine(currentRecord) : undefined}
       />
     );
   }
 
   if (codeView.kind === 'step-code') {
-    // A step the debugger can't place: its code alone, as the step runs it.
-    const display = qspCode(currentRecord?.code ?? '', t('// No running code'));
+    // A step outside the location code and the running action: the code block it runs in (a DYNAMIC, a link's code),
+    // or its code alone when the engine gave no block.
+    const inBlock = stepCode.length > 0 && currentRecord !== null;
+    const display = qspCode(inBlock ? stepCode.join('\n') : (currentRecord?.code ?? ''), t('// No running code'));
     return (
       <CodeEditor
         code={display.code}
         language={display.language}
         title={t('Running code')}
-        currentLine={currentRecord ? 1 : undefined}
+        currentLine={currentRecord ? (inBlock ? stepLine(currentRecord) : 1) : undefined}
       />
     );
   }
@@ -157,11 +147,6 @@ export const CodeViewer: React.FC = () => {
       stepPlace !== 'location'
     ) {
       return undefined;
-    }
-
-    // For EXEC Link, always highlight line 1 (the code being executed)
-    if (debugState.selectedLocation === '[EXEC Link]') {
-      return 1;
     }
 
     if (selectedCodeType === 'location') {

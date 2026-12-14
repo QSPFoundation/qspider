@@ -69,9 +69,9 @@ describe('formatListItems', () => {
 
 describe('formatEventArgs', () => {
   it('maps args to the signature names of a known event', () => {
-    expect(formatEventArgs('open_game', ['game.qsp', true])).toEqual([
-      { name: 'path', value: '"game.qsp"' },
-      { name: 'isNewGame', value: 'true' },
+    expect(formatEventArgs('play_file', ['song.mp3', 80])).toEqual([
+      { name: 'path', value: '"song.mp3"' },
+      { name: 'volume', value: '80' },
     ]);
   });
 

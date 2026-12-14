@@ -136,7 +136,7 @@ export async function runGame(entry: GameShelfEntry): Promise<void> {
     resetCounterPauses();
     // A game stopped just before has its engine replaced; this game starts in the fresh one.
     await whenQspEngineReady();
-    if (qspApi$.value) await openGameSource(qspApi$.value, gameSource, true);
+    if (qspApi$.value) await openGameSource(qspApi$.value, gameSource);
     // Not awaited: the promise settles only when the game's start code ends, which may wait in a dialog that
     // shows only once the game is current.
     qspApi$.value?.restartGame();
