@@ -16,4 +16,4 @@ allowBuilds:
   unrs-resolver: false
 
 minimumReleaseAgeExclude:
-  - '@qsp/wasm-engine@2.0.0'
+  - '@qsp/wasm-engine@3.0.0'

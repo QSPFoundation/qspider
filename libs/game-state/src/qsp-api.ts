@@ -63,10 +63,10 @@ import { gameOpenEpoch$, isRetiredEngine, qspApi$, retireEngine } from './qsp-en
 export { qspApi$, gameOpenEpoch$ } from './qsp-engine';
 export const qspApiInitialized$ = atom(false);
 
-/** Opens a game in the engine; a new game wipes its variable watchers, which `gameOpenEpoch$` announces. */
-export async function openGameSource(api: QspAPI, source: ArrayBuffer, isNewGame: boolean): Promise<void> {
-  await api.openGame(source, isNewGame);
-  if (isNewGame) gameOpenEpoch$.update((n) => n + 1);
+/** Opens a new game in the engine; that wipes its variable watchers, which `gameOpenEpoch$` announces. */
+export async function openGameSource(api: QspAPI, source: ArrayBuffer): Promise<void> {
+  await api.openGame(source);
+  gameOpenEpoch$.update((n) => n + 1);
 }
 export const qspError$ = atom<QspErrorData | null>(null);
 export const qspiderModule$ = atom(writeQsp(readQsps(qspiderModuleContent)));
@@ -113,15 +113,9 @@ export function execCode(pageCode: string): void {
   if (!api) return;
   const code = engineLineBreaks(pageCode);
 
-  // Check if debug mode is enabled and should pause on link execution
-  if (shouldPauseOnLink(debugActions.getDebugState(), isDebugPanelOpen$.value)) {
-    // Create a synthetic debug record for the link execution
-    debugActions.setLinkExecution(code, () => {
-      api.execCode(code);
-    });
-  } else {
-    api.execCode(code);
-  }
+  // The engine reports the steps of this code too: pausing first stops at its first line, before it runs.
+  if (shouldPauseOnLink(debugActions.getDebugState(), isDebugPanelOpen$.value)) debugActions.pauseExecution();
+  api.execCode(code);
 }
 
 export function enableDebugMode(): void {
@@ -209,29 +203,47 @@ qspApi$.subscribe((api) => {
   on('timer', (ms) => {
     counterDelay$.set(ms);
   });
-  on('open_game', async (file, isNewGame, onOpened) => {
-    if (file === 'qspider') {
-      await api.openGame(qspiderModule$.value, false);
-      onOpened();
-      return;
-    }
-    // The engine is suspended inside the statement until onOpened() is called, and it has no failure channel:
-    // onOpened() must run exactly once on every path (a failed fetch, convert or engine open included), so the
-    // statement goes on as if the file added nothing.
+  // The engine is suspended inside OPENQST / INCLIB until the callback is called, and it has no failure channel:
+  // the callback must run exactly once on every path (a failed fetch, convert or engine call included), so the
+  // statement goes on as if the file added nothing.
+  async function loadGameFile(
+    file: string,
+    load: (source: ArrayBuffer) => Promise<void>,
+    done: () => void,
+  ): Promise<void> {
     await withCounterPaused(async () => {
       try {
         const source = await fetchBinaryContent(baseUrl$.value, file);
-        const gameSource = isQspsFile(file) ? convertQsps(source) : source;
-        if (isNewGame) {
-          baseUrl$.update((url) => gameFileUrl(url, cleanPath(file)));
-        }
-        await openGameSource(api, gameSource, isNewGame);
+        await load(isQspsFile(file) ? convertQsps(source) : source);
       } catch (error) {
         showError(`Failed to open ${file}: ${error instanceof Error ? error.message : String(error)}`);
       } finally {
-        onOpened();
+        done();
       }
     });
+  }
+  on('open_game', (file, onOpened) =>
+    loadGameFile(
+      file,
+      async (source) => {
+        baseUrl$.update((url) => gameFileUrl(url, cleanPath(file)));
+        await openGameSource(api, source);
+      },
+      onOpened,
+    ),
+  );
+  // INCLIB, and a save load for every file included when it was made.
+  on('include_game', async (file, onIncluded) => {
+    if (file === 'qspider') {
+      await api.includeGame(qspiderModule$.value);
+      onIncluded();
+      return;
+    }
+    await loadGameFile(file, (source) => api.includeGame(source), onIncluded);
+  });
+  // FREELIB, a restart and a save load: the engine drops the locations itself.
+  on('remove_game', (_file, onRemoved) => {
+    onRemoved();
   });
   on('input', (text, finished) => {
     input$.actions.open(text, finished);

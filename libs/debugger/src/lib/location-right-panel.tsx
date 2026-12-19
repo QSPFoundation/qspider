@@ -2,7 +2,7 @@ import { useAtom } from '@xoid/react';
 import { useTranslation } from 'react-i18next';
 import * as RadixTabs from '@radix-ui/react-tabs';
 import * as RadixTooltip from '@radix-ui/react-tooltip';
-import { debugState$, debugActions, enableDebugMode, disableDebugMode, canStep$ } from '@qspider/game-state';
+import { debugState$, debugActions, enableDebugMode, disableDebugMode, canStep$, stepLine } from '@qspider/game-state';
 import { TooltipButton } from './tooltip-button';
 import { formatEventArgs } from './debug-utils';
 import { WatchPanel } from './watch-panel';
@@ -153,14 +153,14 @@ export const LocationRightPanel: React.FC = () => {
                 className="qsp-debugger-current-execution"
                 data-qa="debug-current-execution"
                 data-location={debugState.currentRecord.loc}
-                data-line={debugState.currentRecord.line}
+                data-line={stepLine(debugState.currentRecord)}
                 data-action={actionStep?.name}
               >
                 <div>
                   {t('Location')}: {debugState.currentRecord.loc}
                 </div>
                 <div>
-                  {t('Line')}: {debugState.currentRecord.line}
+                  {t('Line')}: {stepLine(debugState.currentRecord)}
                 </div>
                 {actionStep ? (
                   <div>
@@ -183,7 +183,7 @@ export const LocationRightPanel: React.FC = () => {
               {debugState.executionHistory.slice(-10).map((record, index) => (
                 <div key={index} className="qsp-debugger-history-item">
                   <div>
-                    {record.loc}:{record.line}
+                    {record.loc}:{stepLine(record)}
                   </div>
                 </div>
               ))}

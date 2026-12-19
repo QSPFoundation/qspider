@@ -22,6 +22,7 @@ const record = (over: Partial<DebugRecord> = {}): DebugRecord => ({
   code: 'x = 1',
   loc: 'start',
   line: 1,
+  localLine: 0,
   actIndex: -1,
   ...over,
 });
@@ -154,6 +155,18 @@ describe('matchesBreakpoint', () => {
     expect(matchesBreakpoint(bp({ line: 3 }), record({ line: 3 }), 'location')).toBe(true);
   });
 
+  it('a line breakpoint of a base action does not fire for code run from its line', () => {
+    expect(matchesBreakpoint(bp({ line: 3, actionIndex: 0 }), record({ line: 3, actIndex: 0 }), 'location')).toBe(true);
+    expect(matchesBreakpoint(bp({ line: 3, actionIndex: 0 }), record({ line: 3, actIndex: 0 }), 'code')).toBe(false);
+  });
+
+  it('a step of code run from a breakpoint line is placed as code and does not stop there', () => {
+    panelOpen();
+    debugActions.addBreakpoint({ location: 'start', line: 2, enabled: true });
+    debugActions.setCurrentRecord(record({ line: 2, localLine: 1, code: 'Y = 2' }), () => undefined);
+    expect(debugState$.value).toMatchObject({ isPaused: false, stepPlace: 'code' });
+  });
+
   it('a location breakpoint still fires for a step placed in an action', () => {
     expect(matchesBreakpoint(bp(), record({ line: 3 }), 'action')).toBe(true);
   });
@@ -221,22 +234,10 @@ describe('records and history', () => {
     expect(debugState$.value.executionHistory).toEqual([]);
   });
 
-  it('pauses on a link execution and runs it on resume', () => {
-    vi.useFakeTimers();
-    try {
-      let ran = 0;
-      debugActions.setLinkExecution('gt "x"', () => {
-        ran++;
-      });
-      expect(debugState$.value.isPaused).toBe(true);
-      expect(debugState$.value.currentRecord).toEqual({ code: 'gt "x"', loc: '[EXEC Link]', line: 0, actIndex: -1 });
-      debugActions.stepExecution();
-      vi.runAllTimers();
-      expect(ran).toBe(1);
-      expect(debugState$.value.currentRecord).toBeNull();
-    } finally {
-      vi.useRealTimers();
-    }
+  it('a pause stops at the next step: the first line of code the player runs, placed as code', () => {
+    debugActions.pauseExecution();
+    debugActions.setCurrentRecord(record({ code: 'GT "x"', loc: '', line: 0, localLine: 1 }), () => undefined);
+    expect(debugState$.value).toMatchObject({ isPaused: true, stepPlace: 'code', codeView: { kind: 'step-code' } });
   });
 });
 
@@ -384,15 +385,6 @@ describe('debugger panel', () => {
     expect(calls).toBe(1);
   });
 
-  it('with the panel closed a link runs at once', () => {
-    let ran = 0;
-    debugActions.setLinkExecution('gt "x"', () => {
-      ran++;
-    });
-    expect(ran).toBe(1);
-    expect(debugState$.value.isPaused).toBe(false);
-  });
-
   it('closing the panel while paused releases the stop once and turns debugging off', () => {
     debugActions.openDebugPanel();
     debugActions.enableDebug();
@@ -409,17 +401,6 @@ describe('debugger panel', () => {
     debugActions.stepExecution();
     vi.runAllTimers();
     expect(calls).toBe(1);
-  });
-
-  it('closing the panel runs a held link', () => {
-    debugActions.openDebugPanel();
-    let ran = 0;
-    debugActions.setLinkExecution('gt "x"', () => {
-      ran++;
-    });
-    debugActions.closeDebugPanel();
-    vi.runAllTimers();
-    expect(ran).toBe(1);
   });
 
   it('reopening turns debugging back on only if it was on', () => {
