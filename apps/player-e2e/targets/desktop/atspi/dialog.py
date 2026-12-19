@@ -7,6 +7,9 @@ button through AT-SPI does not confirm a path typed into the location entry, so 
 
 Usage: dialog.py open <path> [timeout_s]   choose <path> and confirm; exit 1 with a message on failure
        dialog.py dump [timeout_s]           print the dialog's accessible tree (debugging)
+open prints `STAGE <name>` lines on stdout at its steps (dialog, location, path-set), which
+native-dialog.ts times into its timeline line. Any failure is one message line on stderr; an
+unexpected exception's traceback follows it as lines starting with '|'.
 Needs: an AT-SPI bus and registry in the session, GTK on X11. No dependence on UI language.
 Runs only inside run-desktop-e2e.mjs's private session (it refuses otherwise), never on the desktop's
 own accessibility bus.
@@ -14,6 +17,7 @@ own accessibility bus.
 import os
 import sys
 import time
+import traceback
 
 
 def refuse_outside_private_session():
@@ -46,6 +50,22 @@ POLL_S = 0.1
 
 def fail(message):
     print(message, file=sys.stderr)
+    raise SystemExit(1)
+
+
+def stage(name):
+    # A step reached, for native-dialog.ts's timeline (it stamps each line as it arrives).
+    print(f"STAGE {name}", flush=True)
+
+
+def fail_unexpected(error):
+    # One message line (a GLib.Error's message may span lines; native-dialog.ts would keep only the
+    # last), then the traceback as '|' detail lines.
+    message = " / ".join(line.strip() for line in str(error).splitlines() if line.strip())
+    print(f"unexpected {type(error).__name__}: {message}", file=sys.stderr)
+    for line in traceback.format_exception(error):
+        for part in line.rstrip("\n").split("\n"):
+            print(f"| {part}", file=sys.stderr)
     raise SystemExit(1)
 
 
@@ -110,6 +130,7 @@ def do_action(node, name):
 
 def open_path(path, timeout):
     dialog = poll(find_dialog, timeout, "The native file dialog")
+    stage("dialog")
     widget = next((n for n in descendants(dialog) if action_index(n, "show_location") is not None), None)
     if widget is None:
         fail("The file chooser exposes no show_location action")
@@ -121,7 +142,9 @@ def open_path(path, timeout):
         timeout,
         "The file chooser's location entry",
     )
+    stage("location")
     entry.get_editable_text_iface().set_text_contents(path)
+    stage("path-set")
     # GTK's location entry autocompletes: the first activation (Return) may only accept the
     # completion, so activate until the dialog closes, at most 3 times. Before each, the entry must
     # still hold `path`: a completion that changed it would open a different file.
@@ -158,7 +181,10 @@ def dump(node, depth=0):
 if __name__ == "__main__":
     mode = sys.argv[1] if len(sys.argv) > 1 else ""
     if mode == "open" and len(sys.argv) >= 3:
-        open_path(sys.argv[2], float(sys.argv[3]) if len(sys.argv) > 3 else 15)
+        try:
+            open_path(sys.argv[2], float(sys.argv[3]) if len(sys.argv) > 3 else 15)
+        except Exception as error:  # SystemExit (fail) is not an Exception, so it passes through
+            fail_unexpected(error)
     elif mode == "dump":
         dump(poll(find_dialog, float(sys.argv[2]) if len(sys.argv) > 2 else 15, "The native file dialog"))
     else:

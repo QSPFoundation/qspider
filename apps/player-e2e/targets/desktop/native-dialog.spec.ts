@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { driverDetails, driverFailure, hasReadyLine } from './native-dialog';
+import { driverDetails, driverFailure, driverStages, formatDialogTimeline } from './native-dialog';
 
 describe('driverFailure', () => {
   it("keeps a driver's one-line failure as it is", () => {
@@ -52,21 +52,38 @@ describe('driverFailure', () => {
   });
 });
 
-describe('hasReadyLine', () => {
-  it('sees the ready line once it is complete, after a BOM, with CRLF or LF', () => {
-    expect(hasReadyLine('READY\r\n')).toBe(true);
-    expect(hasReadyLine('\uFEFFREADY\r\n')).toBe(true);
-    expect(hasReadyLine('READY\n')).toBe(true);
-    expect(hasReadyLine('loading\r\nREADY\r\nmore')).toBe(true);
+describe('driverStages', () => {
+  it('reads STAGE lines and the ready line once they are complete, after a BOM, with CRLF or LF', () => {
+    expect(driverStages('STAGE started\r\n')).toEqual(['started']);
+    expect(driverStages('\uFEFFSTAGE started\r\nSTAGE uia\r\nREADY\r\n')).toEqual(['started', 'uia', 'ready']);
+    expect(driverStages('STAGE dialog\nSTAGE location\n')).toEqual(['dialog', 'location']);
   });
   it('waits for the end of the line', () => {
-    expect(hasReadyLine('')).toBe(false);
-    expect(hasReadyLine('REA')).toBe(false);
-    expect(hasReadyLine('READY')).toBe(false);
+    expect(driverStages('')).toEqual([]);
+    expect(driverStages('STAGE sta')).toEqual([]);
+    expect(driverStages('READY')).toEqual([]);
+    expect(driverStages('STAGE started\r\nREA')).toEqual(['started']);
   });
-  it('takes only the exact line', () => {
-    expect(hasReadyLine('NOT READY\r\n')).toBe(false);
-    expect(hasReadyLine('READYING\n')).toBe(false);
-    expect(hasReadyLine('ready\n')).toBe(false);
+  it('skips other lines and takes only the exact forms', () => {
+    expect(driverStages('loading\r\nNOT READY\r\nREADYING\nready\nSTAGE\nSTAGE a b\nstage x\n')).toEqual([]);
+    expect(driverStages('noise\nSTAGE dialog\nmore noise\n')).toEqual(['dialog']);
+  });
+});
+
+describe('formatDialogTimeline', () => {
+  it('lists each stage and the end, in seconds from the spawn', () => {
+    expect(
+      formatDialogTimeline(
+        [
+          { name: 'started', ms: 1204 },
+          { name: 'uia', ms: 3410 },
+          { name: 'ready', ms: 6020 },
+        ],
+        { name: 'done', ms: 7105 },
+      ),
+    ).toBe('Native file dialog timeline: started +1.20s | uia +3.41s | ready +6.02s | done +7.11s');
+  });
+  it('shows only the end when no stage was reached', () => {
+    expect(formatDialogTimeline([], { name: 'killed', ms: 20003 })).toBe('Native file dialog timeline: killed +20.00s');
   });
 });
