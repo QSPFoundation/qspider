@@ -27,12 +27,38 @@ const DRIVE_MAX_MS = (1.5 * DIALOG_WAIT_S + 2) * 1000;
 
 /** The line dialog.ps1 prints on stdout once UI Automation and its Win32 helpers are loaded. */
 const READY_LINE = 'READY';
+/** The stage READY_LINE counts as in driverStages. */
+const READY_STAGE = 'ready';
 
-/** Whether `stdout` holds READY_LINE as a complete line (a leading UTF-8 BOM and a trailing CR are ignored). */
-export function hasReadyLine(stdout: string): boolean {
+/**
+ * The steps a driver reported on stdout, in order: each complete `STAGE <name>` line gives `name`, and
+ * READY_LINE gives READY_STAGE (a leading UTF-8 BOM and a trailing CR are ignored; other lines are skipped).
+ */
+export function driverStages(stdout: string): string[] {
   const lines = stdout.replace(/^\uFEFF/, '').split('\n');
   lines.pop(); // the last piece is not a complete line yet
-  return lines.some((line) => line.trim() === READY_LINE);
+  return lines.flatMap((raw) => {
+    const line = raw.trim();
+    if (line === READY_LINE) return [READY_STAGE];
+    const stage = /^STAGE (\S+)$/.exec(line)?.[1];
+    return stage ? [stage] : [];
+  });
+}
+
+/** A step of a driver run, `ms` after its spawn. */
+export interface DriverStage {
+  name: string;
+  ms: number;
+}
+
+/**
+ * One line for the E2E output, printed for every run so slow steps show in passing runs too:
+ * `Native file dialog timeline: started +1.20s | uia +3.41s | ready +6.02s | dialog +6.50s | done +7.11s`.
+ * The last entry is how the run ended (done, failed, killed or error).
+ */
+export function formatDialogTimeline(stages: DriverStage[], end: DriverStage): string {
+  const parts = [...stages, end].map(({ name, ms }) => `${name} +${(ms / 1000).toFixed(2)}s`);
+  return `Native file dialog timeline: ${parts.join(' | ')}`;
 }
 
 /** The driver command for this OS: [executable, args]. */
@@ -73,7 +99,7 @@ function stderrLines(stderr: string): string[] {
     .filter((line) => line !== '');
 }
 
-/** Lines starting with '|' are details after the message (dialog.ps1's UIA tree dump), not the message. */
+/** Lines starting with '|' are details after the message (dialog.ps1's UIA tree dump, dialog.py's traceback), not the message. */
 const isDetail = (line: string) => line.startsWith('|');
 
 /**
@@ -97,17 +123,34 @@ export function driverDetails(stderr: string): string[] {
 /** A driver the harness stopped: `reason` says which bound it passed. */
 class DriverKilled extends Error {}
 
+/** How a driver run ended: its timeline line (formatDialogTimeline) and its failure, if any. */
+interface DriverRun {
+  timeline: string;
+  /** Undefined when the driver exited 0. */
+  error?: unknown;
+}
+
 /**
  * Runs the driver. `readyGated` (Windows): the kill timer starts at READY_LINE, after a start-up bound of its
- * own; otherwise it runs from the spawn. Rejects with DriverKilled when stopped, else with `{ stderr }` on a
- * non-zero exit.
+ * own; otherwise it runs from the spawn. On failure `error` is a DriverKilled when stopped, a spawn error, or
+ * an Error with `{ stderr }` on a non-zero exit.
  */
-function runDriver(command: string, args: string[], readyGated: boolean): Promise<void> {
-  return new Promise((resolve, reject) => {
+function runDriver(command: string, args: string[], readyGated: boolean): Promise<DriverRun> {
+  return new Promise((resolve) => {
+    const started = Date.now();
+    const since = () => Date.now() - started;
+    const stages: DriverStage[] = [];
     const child = spawn(command, args, { windowsHide: true });
     let stdout = '';
     let stderr = '';
     let killed: string | undefined;
+    let settled = false;
+    const settle = (end: string, error?: unknown) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolve({ timeline: formatDialogTimeline(stages, { name: end, ms: since() }), error });
+    };
     const killAfter = (ms: number, reason: string) =>
       setTimeout(() => {
         killed = reason;
@@ -119,37 +162,44 @@ function runDriver(command: string, args: string[], readyGated: boolean): Promis
     let ready = !readyGated;
     child.stdout.setEncoding('utf8').on('data', (chunk: string) => {
       stdout += chunk;
-      if (ready || !hasReadyLine(stdout)) return;
+      // Each stage is stamped when its line arrives.
+      for (const name of driverStages(stdout).slice(stages.length)) stages.push({ name, ms: since() });
+      if (ready || !stages.some((stage) => stage.name === READY_STAGE)) return;
       ready = true;
       clearTimeout(timer);
       timer = killAfter(DRIVE_MAX_MS, `the driver did not finish within ${DRIVE_MAX_MS / 1000}s of getting ready`);
     });
     child.stderr.setEncoding('utf8').on('data', (chunk: string) => (stderr += chunk));
-    child.on('error', (error) => {
-      clearTimeout(timer);
-      reject(error);
-    });
+    child.on('error', (error) => settle('error', error));
     child.on('close', (code) => {
-      clearTimeout(timer);
-      if (killed !== undefined) reject(new DriverKilled(killed));
-      else if (code === 0) resolve();
-      else reject(Object.assign(new Error(`${command} exited with code ${String(code)}`), { stderr }));
+      if (killed !== undefined) settle('killed', new DriverKilled(killed));
+      else if (code === 0) settle('done');
+      else settle('failed', Object.assign(new Error(`${command} exited with code ${String(code)}`), { stderr }));
     });
   });
 }
 
+/** The error for a failed driver run: the driver's message, its details, then the run's timeline. */
+function driverError(error: unknown, timeline: string): Error {
+  if (error instanceof DriverKilled) return new Error([`Native file dialog: ${error.message}`, timeline].join('\n'));
+  const { stderr } = error as { stderr?: unknown };
+  const message = error instanceof Error ? error.message : String(error);
+  const details = driverDetails(String(stderr ?? ''));
+  const failure = driverFailure(String(stderr ?? ''), process.platform) || message;
+  // The details (the dialog's UIA tree, dialog.py's traceback) go into the error, so the failure explains itself.
+  return new Error([`Native file dialog: ${failure}`, ...details, timeline].join('\n'));
+}
+
 /** Chooses `path` in the open native file dialog and confirms; fails with the dialog driver's message. */
 export async function pickFileInNativeDialog(path: string): Promise<void> {
+  let command: string;
+  let args: string[];
   try {
-    const [command, args] = driverCommand(path);
-    await runDriver(command, args, process.platform === 'win32');
+    [command, args] = driverCommand(path);
   } catch (error) {
-    if (error instanceof DriverKilled) throw new Error(`Native file dialog: ${error.message}`);
-    const { stderr } = error as { stderr?: unknown };
-    const message = error instanceof Error ? error.message : String(error);
-    const details = driverDetails(String(stderr ?? ''));
-    const failure = driverFailure(String(stderr ?? ''), process.platform) || message;
-    // The details (the dialog's UIA tree) go into the error, so the failure explains the dialog's shape.
-    throw new Error([`Native file dialog: ${failure}`, ...details].join('\n'));
+    throw new Error(`Native file dialog: ${error instanceof Error ? error.message : String(error)}`);
   }
+  const { timeline, error } = await runDriver(command, args, process.platform === 'win32');
+  console.log(timeline);
+  if (error !== undefined) throw driverError(error, timeline);
 }

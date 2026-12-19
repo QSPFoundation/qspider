@@ -13,7 +13,8 @@ process only, never by names or labels, so the UI language does not matter. Only
 
 Usage: dialog.ps1 -Path <file> -WaitSeconds <s> -AppPids <pid,pid,...>
 Prints READY on stdout once UI Automation and its Win32 helpers are loaded (native-dialog.ts starts
-its kill timer there).
+its kill timer there), and `STAGE <name>` lines at the steps around it (started, uia, dialog, clicked),
+which native-dialog.ts times into its timeline line.
 Exit 0 once the dialog has closed after Open; exit 1 otherwise, with one message line on stderr,
 then (when the dialog could not be driven) the UIA tree of the app's #32770 windows as lines
 starting with '|'. On failure every #32770 of the app is closed, so an open dialog does not keep
@@ -32,6 +33,15 @@ $ErrorActionPreference = 'Stop'
 $PollMs = 100
 $script:uiaReady = $false
 
+# A step reached, for native-dialog.ts's timeline (it stamps each line as it arrives).
+function Stage([string]$Name) {
+  [Console]::Out.WriteLine("STAGE $Name")
+  [Console]::Out.Flush()
+}
+
+# PowerShell itself has started: the time to here is the process start, before any Add-Type.
+Stage 'started'
+
 function Fail([string]$Message, [switch]$Dump) {
   [Console]::Error.WriteLine($Message)
   if ($script:uiaReady) {
@@ -43,6 +53,7 @@ function Fail([string]$Message, [switch]$Dump) {
 
 try {
   Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+  Stage 'uia'
   # Window messages to the dialog's Win32 controls. With a timeout, so a hung dialog fails the run
   # instead of blocking it; BM_CLICK is posted, since pressing Open ends the dialog's modal loop.
   Add-Type -Namespace QspE2E -Name Win32 -MemberDefinition @'
@@ -204,6 +215,7 @@ public static extern bool PostMessage(IntPtr hWnd, uint msg, IntPtr wParam, IntP
     }
     Start-Sleep -Milliseconds $PollMs # poll interval
   }
+  Stage 'dialog'
 
   Set-WindowText $field $Path
   $readBack = Get-WindowText $field
@@ -214,6 +226,7 @@ public static extern bool PostMessage(IntPtr hWnd, uint msg, IntPtr wParam, IntP
   if (-not [QspE2E.Win32]::PostMessage($open, $BM_CLICK, [IntPtr]::Zero, [IntPtr]::Zero)) {
     Fail "BM_CLICK failed (error $([Runtime.InteropServices.Marshal]::GetLastWin32Error()))" -Dump
   }
+  Stage 'clicked'
 
   # The dialog must close: one still open did not accept the path. Half the wait, so the drive stays
   # inside native-dialog.ts's kill timeout, which runs from READY.
@@ -224,6 +237,7 @@ public static extern bool PostMessage(IntPtr hWnd, uint msg, IntPtr wParam, IntP
   }
   exit 0
 } catch {
-  # One line, whatever failed (an assembly that did not load, a UIA call that threw).
-  Fail (($_.Exception.Message -split "`r?`n")[0])
+  # One line, whatever failed (an assembly that did not load, a UIA call that threw): the message's lines
+  # joined, so a multi-line message is not cut to its first line.
+  Fail ((($_.Exception.Message -split "`r?`n") | Where-Object { $_.Trim() -ne '' }) -join ' / ')
 }
