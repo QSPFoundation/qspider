@@ -1,15 +1,62 @@
 import { describe, expect, it } from 'vitest';
-import { clearOutcome, keptEntry, webviewProfileDir } from './webview-data';
+import { clearReport, formatClearReport, keptEntry, webviewProfileDir } from './webview-data';
 
-describe('clearOutcome', () => {
-  it('reads the URL the app goes to when the clear is done', () => {
-    expect(clearOutcome('about:blank#cleared')).toBe('cleared');
-    expect(clearOutcome('about:blank#failed')).toBe('failed');
+describe('clearReport', () => {
+  it('reads the URL the app goes to when the clear is done, with its fields', () => {
+    expect(clearReport('about:blank#cleared;blank=120;clear=340')).toEqual({
+      outcome: 'cleared',
+      fields: { blank: '120', clear: '340' },
+    });
+    expect(
+      clearReport('about:blank#failed;stage=blank-timeout;blank=-;detail=http%3A%2F%2Ftauri.localhost%2Fa%20b%3Bc'),
+    ).toEqual({
+      outcome: 'failed',
+      fields: { stage: 'blank-timeout', blank: '-', detail: 'http://tauri.localhost/a b;c' },
+    });
   });
 
-  it('is pending on the app page and on the bare about:blank the clear runs on', () => {
-    expect(clearOutcome('https://tauri.localhost/')).toBe('pending');
-    expect(clearOutcome('about:blank')).toBe('pending');
+  it('reads an outcome without fields', () => {
+    expect(clearReport('about:blank#cleared')).toEqual({ outcome: 'cleared', fields: {} });
+    expect(clearReport('about:blank#failed')).toEqual({ outcome: 'failed', fields: {} });
+  });
+
+  it('keeps a value that does not decode', () => {
+    expect(clearReport('about:blank#failed;stage=clear;detail=100%')).toEqual({
+      outcome: 'failed',
+      fields: { stage: 'clear', detail: '100%' },
+    });
+  });
+
+  it('is pending on the app page, on the bare about:blank the clear runs on, and on a look-alike', () => {
+    expect(clearReport('https://tauri.localhost/').outcome).toBe('pending');
+    expect(clearReport('about:blank').outcome).toBe('pending');
+    expect(clearReport('about:blank#clearedish').outcome).toBe('pending');
+  });
+});
+
+describe('formatClearReport', () => {
+  it('lists the steps of a clear that is done', () => {
+    expect(formatClearReport(clearReport('about:blank#cleared;blank=120;clear=340'), 712)).toBe(
+      'WebView2 data clear: cleared | blank 0.12s | clear 0.34s | total 0.71s',
+    );
+  });
+
+  it('names the failed step and its detail', () => {
+    expect(
+      formatClearReport(clearReport('about:blank#failed;stage=blank-timeout;blank=-;detail=http%3A%2F%2Fx%2F'), 10700),
+    ).toBe('WebView2 data clear: failed at blank-timeout (http://x/) | blank - | total 10.70s');
+    expect(formatClearReport(clearReport('about:blank#failed;stage=clear-timeout;blank=80;detail='), 10400)).toBe(
+      'WebView2 data clear: failed at clear-timeout | blank 0.08s | total 10.40s',
+    );
+  });
+
+  it('says so when the outcome is missing or has no step', () => {
+    expect(formatClearReport(clearReport('about:blank#failed'), 900)).toBe(
+      'WebView2 data clear: failed at an unnamed step | blank - | total 0.90s',
+    );
+    expect(formatClearReport(clearReport('about:blank'), 25000)).toBe(
+      'WebView2 data clear: not done | blank - | total 25.00s',
+    );
   });
 });
 

@@ -5,7 +5,7 @@ import { desktopPlatform, type Proc } from './platform';
 import { assertDriverStarted, driverPid, ENV_APP_DATA_DIRS, requireEnv } from './platform/env';
 import { restartStep } from './restart-step';
 import { launchReady, launchRequested, reportStartupTimeline } from './startup-timeline';
-import { clearOutcome, webviewProfileDir } from './webview-data';
+import { clearReport, formatClearReport, webviewProfileDir } from './webview-data';
 
 /** How long a closed app gets to exit on its own before its session is ended, which kills it. */
 const CLOSE_TIMEOUT = 5_000;
@@ -101,20 +101,26 @@ function webviewUserDataFolder(capabilities: WebdriverIO.Capabilities): string |
 async function clearWebviewData(capabilities: WebdriverIO.Capabilities): Promise<string | undefined> {
   const userDataFolder = webviewUserDataFolder(capabilities);
   if (!userDataFolder) return undefined;
+  const started = Date.now();
   try {
     await browser.execute(async () => {
       const internals = (window as unknown as { __TAURI_INTERNALS__: { invoke(cmd: string): Promise<unknown> } })
         .__TAURI_INTERNALS__;
       await internals.invoke('e2e_clear_webview_data');
     });
-    await browser.waitUntil(async () => clearOutcome(await browser.getUrl()) !== 'pending', {
-      timeout: CLEAR_TIMEOUT,
-      interval: 100,
-      timeoutMsg: `not done within ${CLEAR_TIMEOUT}ms`,
-    });
-    const outcome = clearOutcome(await browser.getUrl());
-    if (outcome === 'cleared') return webviewProfileDir(userDataFolder);
-    console.warn('The app could not clear the webview data (about:blank#failed); deleting the WebView2 profile');
+    let report = clearReport('');
+    await browser
+      .waitUntil(async () => (report = clearReport(await browser.getUrl())).outcome !== 'pending', {
+        timeout: CLEAR_TIMEOUT,
+        interval: 100,
+      })
+      .catch(() => undefined);
+    // One line per clear, passed or failed, so a slow step shows before it fails (webview-data.ts).
+    console.log(formatClearReport(report, Date.now() - started));
+    if (report.outcome === 'cleared') return webviewProfileDir(userDataFolder);
+    console.warn(
+      `The app could not clear the webview data (${report.outcome === 'failed' ? 'about:blank#failed' : `not done within ${CLEAR_TIMEOUT}ms`}); deleting the WebView2 profile`,
+    );
   } catch (error) {
     const reason = error instanceof Error ? error.message.split('\n')[0] : String(error);
     console.warn(`Could not clear the webview data (${reason}); deleting the WebView2 profile`);
