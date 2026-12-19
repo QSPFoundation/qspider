@@ -79,7 +79,9 @@
       ]
     },
     "updater": {
-      "endpoints": ["https://qspfoundation.github.io/qspider/updater-v2.json"],
+      "endpoints": [
+        "https://gist.githubusercontent.com/srg-kostyrko/3d64e4845a9cbc5ddb8d87fb83c46082/raw/v2-test.json"
+      ],
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDE1RjFFRUMxODU0MjE5NUYKUldSZkdVS0Z3ZTd4RlVJQkZhQURQb0VJTVJ0QnI2NVZNOTJMQm5qdzZYRjNYa1ppVmZ0SFpndHQK"
     }
   }
