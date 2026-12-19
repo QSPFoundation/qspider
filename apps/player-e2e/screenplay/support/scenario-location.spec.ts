@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { withLocation } from './scenario-location';
+import { appendToMessage, withLocation } from './scenario-location';
 
 const failWith = (message: string) => async () => {
   throw new Error(message);
@@ -24,5 +24,15 @@ describe('withLocation', () => {
   it('leaves the error alone without a location', async () => {
     const error = (await withLocation(undefined, failWith('boom')).catch((e: Error) => e)) as Error;
     expect(error.message).toBe('boom');
+  });
+});
+
+describe('appendToMessage', () => {
+  it('appends to the message and the stack, keeping the type', () => {
+    const error = new TypeError('boom');
+    appendToMessage(error, '\nmore $& text');
+    expect(error).toBeInstanceOf(TypeError);
+    expect(error.message).toBe('boom\nmore $& text');
+    expect(error.stack).toContain('TypeError: boom\nmore $& text');
   });
 });

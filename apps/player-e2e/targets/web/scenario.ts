@@ -1,6 +1,7 @@
 import { useFixtures } from '@serenity-js/playwright-test';
 import type { Cast } from '@serenity-js/core';
 import type { ScenarioBody, ScenarioFn } from '../../screenplay/support/scenario';
+import { withFailureState } from '../../screenplay/support/failure-state';
 import { scenarioLocation, withLocation } from '../../screenplay/support/scenario-location';
 import { webCast } from './cast';
 
@@ -14,7 +15,7 @@ const test = (title: string, body: ScenarioBody): void => {
   const location = scenarioLocation();
   it(title, async ({ actor }) => {
     if (location) it.info().annotations.push({ type: 'scenario', description: location });
-    await withLocation(location, () => body(actor));
+    await withLocation(location, () => withFailureState(actor, () => body(actor)));
   });
 };
 

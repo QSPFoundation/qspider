@@ -2,6 +2,7 @@ import { actorCalled, engage } from '@serenity-js/core';
 import type { ScenarioBody, ScenarioFn } from '../../screenplay/support/scenario';
 import { desktopCast } from './cast';
 import { restartAppWithEmptyData, startScenario } from './fresh-app';
+import { withFailureState } from '../../screenplay/support/failure-state';
 import { scenarioLocation, withLocation } from '../../screenplay/support/scenario-location';
 
 const test = (title: string, body: ScenarioBody): void => {
@@ -11,7 +12,8 @@ const test = (title: string, body: ScenarioBody): void => {
     // Every scenario starts in a fresh app process with empty app data.
     await restartAppWithEmptyData();
     engage(desktopCast());
-    await withLocation(location, () => body(actorCalled('Player')));
+    const player = actorCalled('Player');
+    await withLocation(location, () => withFailureState(player, () => body(player)));
   });
 };
 
