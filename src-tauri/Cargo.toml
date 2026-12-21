@@ -33,7 +33,7 @@ tauri-plugin-updater = "2"
 # Debug-build E2E hooks on WebView2 (src/e2e_startup.rs request hook, src/e2e.rs clear); the versions wry uses.
 [target.'cfg(windows)'.dependencies]
 webview2-com = "0.39"
-windows = "0.62"
+windows = "0.101"
 
 [features]
 default = [ "custom-protocol" ]
