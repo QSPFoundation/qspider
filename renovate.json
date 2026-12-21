@@ -50,6 +50,13 @@
       "groupName": "playwright"
     },
     {
+      "description": "The windows and webview2-com crates must stay on the versions wry uses: the E2E WebView2 code passes their types to and from wry's webview2-com (0.101 failed to build next to wry's 0.62, #282). Their breaking releases (a 0.x minor, so minor is matched too) wait on the Dependency Dashboard until wry moves",
+      "matchManagers": ["cargo"],
+      "matchPackageNames": ["windows", "webview2-com"],
+      "matchUpdateTypes": ["minor", "major"],
+      "dependencyDashboardApproval": true
+    },
+    {
       "matchManagers": ["github-actions"],
       "groupName": "github actions"
     },
