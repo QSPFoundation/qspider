@@ -400,32 +400,32 @@ importers:
         specifier: 24.0.6
         version: 24.0.6(@swc-node/register@1.12.1(@swc/core@1.16.31(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.31(@swc/helpers@0.5.24))
       '@playwright/test':
-        specifier: ~1.65.0
-        version: 1.65.2
+        specifier: ~1.66.0
+        version: 1.66.1
       '@serenity-js/assertions':
-        specifier: 3.49.1
-        version: 3.49.1
+        specifier: 3.49.3
+        version: 3.49.3
       '@serenity-js/console-reporter':
-        specifier: 3.49.1
-        version: 3.49.1
+        specifier: 3.49.3
+        version: 3.49.3
       '@serenity-js/core':
-        specifier: 3.49.1
-        version: 3.49.1
+        specifier: 3.49.3
+        version: 3.49.3
       '@serenity-js/mocha':
-        specifier: 3.49.1
-        version: 3.49.1(mocha@12.0.3)
+        specifier: 3.49.3
+        version: 3.49.3(mocha@12.0.3)
       '@serenity-js/playwright':
-        specifier: 3.49.1
-        version: 3.49.1(playwright-core@1.65.2)
+        specifier: 3.49.3
+        version: 3.49.3(playwright-core@1.66.1)
       '@serenity-js/playwright-test':
-        specifier: 3.49.1
-        version: 3.49.1(@playwright/test@1.65.2)(debug@4.4.3(supports-color@8.1.1))(playwright-core@1.65.2)(supports-color@8.1.1)
+        specifier: 3.49.3
+        version: 3.49.3(@playwright/test@1.66.1)(debug@4.4.3(supports-color@8.1.1))(playwright-core@1.66.1)(supports-color@8.1.1)
       '@serenity-js/web':
-        specifier: 3.49.1
-        version: 3.49.1
+        specifier: 3.49.3
+        version: 3.49.3
       '@serenity-js/webdriverio':
-        specifier: 3.49.1
-        version: 3.49.1(@serenity-js/mocha@3.49.1(mocha@12.0.3))(@wdio/cli@9.33.1(@types/node@26.6.12)(bare-buffer@3.7.4)(expect-webdriverio@7.0.1)(supports-color@8.1.1))(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)(webdriverio@9.33.1(bare-buffer@3.7.4)(supports-color@8.1.1))
+        specifier: 3.49.3
+        version: 3.49.3(@serenity-js/mocha@3.49.3(mocha@12.0.3))(@wdio/cli@9.33.1(@types/node@26.6.12)(bare-buffer@3.7.4)(expect-webdriverio@7.0.1)(supports-color@8.1.1))(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)(webdriverio@9.33.1(bare-buffer@3.7.4)(supports-color@8.1.1))
       '@swc-node/register':
         specifier: 1.12.1
         version: 1.12.1(@swc/core@1.16.31(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3)
@@ -473,7 +473,7 @@ importers:
         version: 6.3.1(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))
       '@vitest/browser-playwright':
         specifier: 5.1.2
-        version: 5.1.2(playwright@1.65.2)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))(vitest@5.1.2)
+        version: 5.1.2(playwright@1.66.1)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))(vitest@5.1.2)
       '@vitest/ui':
         specifier: 5.1.2
         version: 5.1.2(vitest@5.1.2)
@@ -544,8 +544,8 @@ importers:
         specifier: 24.0.6
         version: 24.0.6(@swc-node/register@1.12.1(@swc/core@1.16.31(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.31(@swc/helpers@0.5.24))
       playwright:
-        specifier: ~1.65.0
-        version: 1.65.2
+        specifier: ~1.66.0
+        version: 1.66.1
       postcss-cli:
         specifier: ^12.0.0
         version: 12.0.0(jiti@2.7.0)(postcss@8.5.35)(tsx@4.23.16)(yaml@2.9.1)
@@ -3228,8 +3228,8 @@ packages:
     resolution: {integrity: sha512-SEeaJLb3qBNF/OaXnaR1NmmBbFYk1zC0ZH/52fATcRPLFg/p791YrcyFFy44Bo9sLaGuSuLp5Q6axbb/O+v/RA==}
     engines: {node: ^14.18.0 || >=16.0.0}
 
-  '@playwright/test@1.65.2':
-    resolution: {integrity: sha512-YCNiTHPXCL7V3SOXfjAW27WcmwhqtInvsSbz8by1nRKZ7n6/GGgZfXtEx2ALLs+yUpiMptPFCT9V4HskTVw8Tg==}
+  '@playwright/test@1.66.1':
+    resolution: {integrity: sha512-JDVkFvGJAOGyod8pCw6ts/Xz/IWaL0zo9VFLMRwZhrHocq2jEohmLJo1urZBTISHj2OGodaJX9y+O5Jpi85TgA==}
     engines: {node: '>=20'}
     hasBin: true
 
@@ -4015,53 +4015,53 @@ packages:
   '@sec-ant/readable-stream@0.4.1':
     resolution: {integrity: sha512-831qok9r2t8AlxLko40y2ebgSDhenenCatLVeW/uBtnHPyhHOvG0C7TvfgecV+wHzIm5KUICgzmVpWS+IMEAeg==}
 
-  '@serenity-js/assertions@3.49.1':
-    resolution: {integrity: sha512-8COXjt1U0xQngJvcqK8g8xmCxw3tCrstsQhscz9swWlF7No14aOVlds2DHEI4tqZhkw0C3g7RPCi/9q1LG/7OA==}
+  '@serenity-js/assertions@3.49.3':
+    resolution: {integrity: sha512-FS41FBgkqahfdPttnYTNhaWdjRyfVtOgh3wMSMPYMdpxZUDFn5Iw0aYH+IuEdC0k0fS0HIa4Y6EtGwblqyw/AQ==}
     engines: {node: ^22.22.2 || ^24.15.0}
 
-  '@serenity-js/console-reporter@3.49.1':
-    resolution: {integrity: sha512-foFO3fB6bSjxUcV2chLX+fAk8sqlNgrjtsABLtJStsPRR2P5Wq00AYyN1o2PDHCFLiSdaHTNOPZHquu3KknohQ==}
+  '@serenity-js/console-reporter@3.49.3':
+    resolution: {integrity: sha512-SxTjakDHeMsnfsbns6eYO8YsQ50cx4p8kNiiUzCiOUzybLfrktt5YsslgnvoRFXsvaKfgwYXmdtfb6mCvwt6gQ==}
     engines: {node: ^22.22.2 || ^24.15.0}
 
-  '@serenity-js/core@3.49.1':
-    resolution: {integrity: sha512-CeTkOkkAAmiqcQB4ZUZ4n0zX5okEkRHELSBmq69LXQF2GipHPIgQHNsKjgCFywnUFI+7m26vfPjS2f2YeLUBdw==}
+  '@serenity-js/core@3.49.3':
+    resolution: {integrity: sha512-NFCuJVsGtKgDawpijtEq6jEDdG4ykz2aG5EKfAYw/JS0AD/vra6PfFNmFlDij6xQPxCrmDN7SXoPoKR8jSy/Yg==}
     engines: {node: ^22.22.2 || ^24.15.0}
 
-  '@serenity-js/mocha@3.49.1':
-    resolution: {integrity: sha512-uuFf7trk/sb9dAyN8JOkk4HB1FlP0hZoTxpfpMp729tvQ7KWcpR6pCt+QuFyDhcPX4Rs7ZJJcIvauEncydxEag==}
+  '@serenity-js/mocha@3.49.3':
+    resolution: {integrity: sha512-mBaoR6CtmFRQY8gqdC8Pjo4tDGkYa0NIGWguYs5nzQCxgJyLMIcqTotGQSYtRrLBedEYybvsqq9dTgcCZxoj7A==}
     engines: {node: ^22.22.2 || ^24.15.0}
     peerDependencies:
       mocha: ^10.8.2 || ^11.0.1 || ^12.0.0
 
-  '@serenity-js/playwright-test@3.49.1':
-    resolution: {integrity: sha512-zL0ORSD6nRDg7iM7V1vv5av9nQ1xOwpqc1OEBVWkFbKosq1DxP9LFQAOBZJvI6NUOZjRc6Mbh0v2VKvUzSiKaQ==}
+  '@serenity-js/playwright-test@3.49.3':
+    resolution: {integrity: sha512-/u3PPTUOHtRcD7lZ7gvDFlsF/Wdt7M1FKY4/YnnLKLBQfk2nFNQyQc0npj3te2zBUikCunIO6dQ8Y7v0s4cWaA==}
     engines: {node: ^22.22.2 || ^24.15.0}
     peerDependencies:
-      '@playwright/test': ~1.65.1
+      '@playwright/test': ~1.66.0
 
-  '@serenity-js/playwright@3.49.1':
-    resolution: {integrity: sha512-WqL5SWZ6+uE1/gM4d/BhpTGyHQlDGWtaXPSXdnXFwQW/7UMGW8RqTWvc8762hJCsUc7Owrfy82YuGkNGvDT63Q==}
+  '@serenity-js/playwright@3.49.3':
+    resolution: {integrity: sha512-5JmnlVQ2ZfazYVDs6B0AjoZwLLZCXW84ECVkk5KO1whuHSrFXcZO8ywofAszQjE8rWxCpdCGbMH/sKqkb4mpRQ==}
     engines: {node: ^22.22.2 || ^24.15.0}
     peerDependencies:
-      playwright-core: ~1.65.1
+      playwright-core: ~1.66.0
 
-  '@serenity-js/rest@3.49.1':
-    resolution: {integrity: sha512-JaN4EbJrsV7pmEsQyt4IKseeTLYwL2BR8kvR8tVvH+SzHMmGTZUJXBISNzzNOKqbwNR9MkvQKXEmcbxUkh0raA==}
+  '@serenity-js/rest@3.49.3':
+    resolution: {integrity: sha512-pJfTCd12hk+PayBw3y9sm5x+tBwuYFK87kBXvDKXoBl821ynmWNfplcKlNRXxcNTZMuXRh2/41i55Ol9PPkGFg==}
     engines: {node: ^22.22.2 || ^24.15.0}
 
-  '@serenity-js/web@3.49.1':
-    resolution: {integrity: sha512-+JlZvXK4iiFGTGhkWaGI5PxfU0kuEigHdQjJP6/ZqUY+273SphGOB07qwh4hyAT8vOR8xagSW/L8mw+PvAu+rA==}
+  '@serenity-js/web@3.49.3':
+    resolution: {integrity: sha512-u/3ZUl7ZqOe27YeOBEURuPFStS+bFvMXIrmHYDvHt9/Nk/DfbZPC2hTYxnsVS6oxQRI7gQ8eAX27OQBZSgceIQ==}
     engines: {node: ^22.22.2 || ^24.15.0}
 
-  '@serenity-js/webdriverio@3.49.1':
-    resolution: {integrity: sha512-kwUqLwrIaJ2/580H9D2DhL/rNsmPbBzAtVKk5e46faQ/kwWBGJkdt248bo84AIj/GPeMv/fLzInqIp16IqTVfg==}
+  '@serenity-js/webdriverio@3.49.3':
+    resolution: {integrity: sha512-AcuiFqgy93rA1QAsUMSDGokGQPtSpEOgGBnK4pEUahVwn2laiCXpiW8H3x0TOz2APdC2e5AiH/EJm1BWQkvjNQ==}
     engines: {node: ^22.22.2 || ^24.15.0}
     peerDependencies:
       '@serenity-js/cucumber': ^3.0.0
       '@serenity-js/jasmine': ^3.0.0
       '@serenity-js/mocha': ^3.0.0
-      '@wdio/cli': ^9.32.0
-      webdriverio: ^9.32.0
+      '@wdio/cli': ^9.33.1
+      webdriverio: ^9.33.1
     peerDependenciesMeta:
       '@serenity-js/cucumber':
         optional: true
@@ -4974,10 +4974,6 @@ packages:
     resolution: {integrity: sha512-PL6jZETBfqZBWYdcL8RlCQAqztfXltV67vdupe/+5P7APjNnumN551VVUVD4ihfnJCYbdmAV9HdWgwat/dkUYQ==}
     engines: {node: '>=18.20.8 <19 || >=20.20.2 <21 || >=22.23.4 <23 || >=24.22.1 <25 || >=26.12.1'}
 
-  '@wdio/logger@9.29.1':
-    resolution: {integrity: sha512-0ZAEIo6PNyMIJPlOGkIgyOJUjcd0pC8/QHlVAAe1c91/IcjZ1X+k0yidXHaboJdN7dq1XPUacmhRdtua0U5EZg==}
-    engines: {node: '>=18.20.0'}
-
   '@wdio/logger@9.33.1':
     resolution: {integrity: sha512-f2H2lK283MW/ATsWNyE8pEEeIOXUMlpzkVrdbjCYL0lEvj5FEdZG3s+0hnst2R5CM4YWoPj7CIJa1HaSw1W6zQ==}
     engines: {node: '>=18.20.8 <19 || >=20.20.2 <21 || >=22.23.4 <23 || >=24.22.1 <25 || >=26.12.1'}
@@ -4993,10 +4989,6 @@ packages:
     resolution: {integrity: sha512-Hc3dEV+HqDeuY9wNY6m2dDnaSmMErYKJhEYSlaQCTCq5DBesw3vzf4dBX43X6FCwPiDjh5ZQXYDV+yt4P9/WJQ==}
     engines: {node: '>=18.20.8 <19 || >=20.20.2 <21 || >=22.23.4 <23 || >=24.22.1 <25 || >=26.12.1'}
 
-  '@wdio/reporter@9.32.0':
-    resolution: {integrity: sha512-9z8pG7zAayRXwheN8BH6YNuzyPJ/kFIRyPl2fsD+6IvF/LFSptXPlk2XjcnKvY9Am6Lif5oAwebDFcLHp1ztAA==}
-    engines: {node: '>=18.20.0'}
-
   '@wdio/reporter@9.33.1':
     resolution: {integrity: sha512-tdR5nCl/GMYo/766DKcm/Ky+wJ3h3X8FAQSEAjG+S/+FEVkbwxFpuPHr7LneFfBIKKb5OBSuzDNIIuDlGhG3cA==}
     engines: {node: '>=18.20.8 <19 || >=20.20.2 <21 || >=22.23.4 <23 || >=24.22.1 <25 || >=26.12.1'}
@@ -5011,10 +5003,6 @@ packages:
   '@wdio/spec-reporter@9.33.1':
     resolution: {integrity: sha512-f07dihcw5sHMIGxpI4CMQ4WlV1u7G98of+omL/4aRIqwY2d/ILTuXXwcBgs6zBMxKsB7Cp6OWDI+J7L4vDMI/A==}
     engines: {node: '>=18.20.8 <19 || >=20.20.2 <21 || >=22.23.4 <23 || >=24.22.1 <25 || >=26.12.1'}
-
-  '@wdio/types@9.32.0':
-    resolution: {integrity: sha512-7jMZQ4TGX45bPLgCv9du7mw/Kq7FrjEbQ5vTGg/pUgQy/wSygJ3u4FvPu8FS+DNeQUmvjSPKEUGfl4N+rZjpUg==}
-    engines: {node: '>=18.20.0'}
 
   '@wdio/types@9.33.1':
     resolution: {integrity: sha512-2DbbcxiErZR/w0+ssuFmlOLMRsl+/Mktde6HvmBFQR+B7K0PIO3mt4l65oL+EYc6MgLHcKVFhPPCf/2KN+dUdw==}
@@ -5371,8 +5359,8 @@ packages:
     resolution: {integrity: sha512-FHfa+lmNjQZfJz1q8wKqIDwC6DExcHt/pkjNQb09a3NPjCKg2rhu5qb2S4r76ASyFNNtuFooJpZe37OgudVGtQ==}
     engines: {node: '>=4'}
 
-  axios@1.20.0:
-    resolution: {integrity: sha512-r8aOh8j9cGKpgQAqpzrUHnSIc6a59Y3Xf/cv8sy1DrHCkZHzQGEuoq1tARk6qSyDdtQGSDgpb9kFlruzPvrgwg==}
+  axios@1.22.0:
+    resolution: {integrity: sha512-lVasoE0YvI6ep7jo1dAsukB7lV6VO7uqQZv03ylIc4g7Y2Vamnl0Fim+EBPgp24gUPgqbDXRAMvynAW4KK119g==}
 
   axobject-query@4.1.0:
     resolution: {integrity: sha512-qIj0G9wZbMGNLjLmg1PT6v2mE9AH2zlnADJD/2tC6E00hgmhUOfEB6greHPAfLRSufHqROIUTkw6E+M3lH0PTQ==}
@@ -7319,9 +7307,6 @@ packages:
   graceful-fs@4.2.10:
     resolution: {integrity: sha512-9ByhssR2fPVsNZj478qUUbKfmL0+t5BDVyjShtyZZLiK7ZDAArFFfopyOTj0M05wE2tJPisA4iTnnXl2YoPvOA==}
 
-  graceful-fs@4.2.11:
-    resolution: {integrity: sha512-RbJ5/jmFcNNCcDV5o9eTnBLJ/HszWV0P73bc+Ff4nS/rJj+YaS6IGyiOL0VoBYX+l1Wrl3k63h/KrH+nhJ0XvQ==}
-
   graceful-fs@4.2.12:
     resolution: {integrity: sha512-iuyGF2E4oafQfPsRrG2wtY2ILupMhvtdrhzrxB+0VcjsPpSPttpfYdjnGFGsTi5MaJFjI1jOKHPQ6UTbTj9TAw==}
 
@@ -8422,8 +8407,8 @@ packages:
   lru-cache@10.4.3:
     resolution: {integrity: sha512-JNAzZcXrCt42VGLuYz0zfAzDfAvJWW6AfYlDBQyDV5DClI2m5sAmK+OIO7s59XfsRsWHp02jAJrRadPRGTt6SQ==}
 
-  lru-cache@11.5.3:
-    resolution: {integrity: sha512-U4N8FgzmWxc8k1VH8Kr6lQg18U7Fjvby6wXHVRX/ZZ7IwWbRMgrRbP0Wrb5q5NVinryp4SQampHKdvtecItxUg==}
+  lru-cache@11.6.0:
+    resolution: {integrity: sha512-YkzBl7mf6lJnQyG73hQg/cP4ScPVne3glI5MWlBRdHawpugolNHSQE6hQQ98JhSLldiMpC0JC38DUgZsKqXrDQ==}
     engines: {node: 20 || >=22}
 
   lru-cache@11.6.4:
@@ -9283,13 +9268,13 @@ packages:
     resolution: {integrity: sha512-V9kOzaItwDgqlryhXysQsAXUEKi5O7kqWUaP3dXI7MLvkPqWWMb4wVb1QAtmEDCKI+XIAINsZoNKMFF7sZb1eg==}
     engines: {node: '>=16.0.0'}
 
-  playwright-core@1.65.2:
-    resolution: {integrity: sha512-aHu9F46Mx5ha9iiB+VLZMUUtex3PBw4am9MHptc0IXaJhz++6YXsH96eEyThwCwMkIUiB8TdZcwXqnb3xKDzmA==}
+  playwright-core@1.66.1:
+    resolution: {integrity: sha512-lP5efAl+gYWinAxY57w9Nmrx84KG5xTxwNkMp+wygEFVXHLLjSIoVqRqW0DgJlLcTdr4qOKjyiyMb3tLHxJBAg==}
     engines: {node: '>=20'}
     hasBin: true
 
-  playwright@1.65.2:
-    resolution: {integrity: sha512-Bfg9lfUnqknFzjWrvz2GMckl656TWYwDHiR+T8MQK1V+Sp1D+ODuxpcsnMQ31BYH+LBiKs6kXRMInesqO8F41w==}
+  playwright@1.66.1:
+    resolution: {integrity: sha512-dc9JMi1mUPTn0lNKkxLZQBFbFV3pU2xJjjCKx6mNi20ipII36WjWGsf+Yh/J7HrL5dxl4QtR3G892K/FLabMPw==}
     engines: {node: '>=20'}
     hasBin: true
 
@@ -9810,10 +9795,6 @@ packages:
 
   proxy-from-env@1.1.0:
     resolution: {integrity: sha512-D+zkORCbA9f1tdWRK0RaCR3GPv50cMxcrz4X8k5LTSUD1Dkw47mKJEZQNunItRTkWwgtaUSo1RVFRIG9ZXiFYg==}
-
-  proxy-from-env@2.1.0:
-    resolution: {integrity: sha512-cJ+oHTW1VAEa8cJslgmUZrc+sjRKgAKl3Zyse6+PV38hZe/V6Z14TbCuXcan9F9ghlz4QrFr2c92TNF82UkYHA==}
-    engines: {node: '>=10'}
 
   pump@3.0.4:
     resolution: {integrity: sha512-VS7sjc6KR7e1ukRFhQSY5LM2uBWAUPiOPa/A3mkKmiMwSmRFUITt0xuj+/lesgnCv+dPIEYlkzrcyXgquIHMcA==}
@@ -15630,9 +15611,9 @@ snapshots:
 
   '@pkgr/core@0.3.6': {}
 
-  '@playwright/test@1.65.2':
+  '@playwright/test@1.66.1':
     dependencies:
-      playwright: 1.65.2
+      playwright: 1.66.1
 
   '@pnpm/config.env-replace@1.1.0': {}
 
@@ -16339,18 +16320,18 @@ snapshots:
 
   '@sec-ant/readable-stream@0.4.1': {}
 
-  '@serenity-js/assertions@3.49.1':
+  '@serenity-js/assertions@3.49.3':
     dependencies:
-      '@serenity-js/core': 3.49.1
+      '@serenity-js/core': 3.49.3
       tiny-types: 2.0.5
 
-  '@serenity-js/console-reporter@3.49.1':
+  '@serenity-js/console-reporter@3.49.3':
     dependencies:
-      '@serenity-js/core': 3.49.1
+      '@serenity-js/core': 3.49.3
       chalk: 4.1.2
       tiny-types: 2.0.5
 
-  '@serenity-js/core@3.49.1':
+  '@serenity-js/core@3.49.3':
     dependencies:
       '@paralleldrive/cuid2': 2.3.1
       chalk: 4.1.2
@@ -16358,69 +16339,69 @@ snapshots:
       error-stack-parser: 2.1.4
       fast-glob: 3.3.3
       filenamify: 4.3.0
-      graceful-fs: 4.2.11
+      graceful-fs: 4.2.12
       semver: 7.8.6
       tiny-types: 2.0.5
       upath: 3.0.8
       validate-npm-package-name: 8.0.0
 
-  '@serenity-js/mocha@3.49.1(mocha@12.0.3)':
+  '@serenity-js/mocha@3.49.3(mocha@12.0.3)':
     dependencies:
-      '@serenity-js/core': 3.49.1
+      '@serenity-js/core': 3.49.3
       mocha: 12.0.3
 
-  '@serenity-js/playwright-test@3.49.1(@playwright/test@1.65.2)(debug@4.4.3(supports-color@8.1.1))(playwright-core@1.65.2)(supports-color@8.1.1)':
+  '@serenity-js/playwright-test@3.49.3(@playwright/test@1.66.1)(debug@4.4.3(supports-color@8.1.1))(playwright-core@1.66.1)(supports-color@8.1.1)':
     dependencies:
-      '@playwright/test': 1.65.2
-      '@serenity-js/core': 3.49.1
-      '@serenity-js/playwright': 3.49.1(playwright-core@1.65.2)
-      '@serenity-js/rest': 3.49.1(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
-      '@serenity-js/web': 3.49.1
-      axios: 1.20.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
+      '@playwright/test': 1.66.1
+      '@serenity-js/core': 3.49.3
+      '@serenity-js/playwright': 3.49.3(playwright-core@1.66.1)
+      '@serenity-js/rest': 3.49.3(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
+      '@serenity-js/web': 3.49.3
+      axios: 1.22.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
       tiny-types: 2.0.5
     transitivePeerDependencies:
       - debug
       - playwright-core
       - supports-color
 
-  '@serenity-js/playwright@3.49.1(playwright-core@1.65.2)':
+  '@serenity-js/playwright@3.49.3(playwright-core@1.66.1)':
     dependencies:
-      '@serenity-js/core': 3.49.1
-      '@serenity-js/web': 3.49.1
-      playwright-core: 1.65.2
+      '@serenity-js/core': 3.49.3
+      '@serenity-js/web': 3.49.3
+      playwright-core: 1.66.1
       tiny-types: 2.0.5
 
-  '@serenity-js/rest@3.49.1(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)':
+  '@serenity-js/rest@3.49.3(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)':
     dependencies:
-      '@serenity-js/core': 3.49.1
+      '@serenity-js/core': 3.49.3
       agent-base: 7.1.4
-      axios: 1.20.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
+      axios: 1.22.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
       http-proxy-agent: 7.0.2(supports-color@8.1.1)
       https-proxy-agent: 7.0.6(supports-color@8.1.1)
-      lru-cache: 11.5.3
+      lru-cache: 11.6.0
       tiny-types: 2.0.5
     transitivePeerDependencies:
       - debug
       - supports-color
 
-  '@serenity-js/web@3.49.1':
+  '@serenity-js/web@3.49.3':
     dependencies:
-      '@serenity-js/assertions': 3.49.1
-      '@serenity-js/core': 3.49.1
+      '@serenity-js/assertions': 3.49.3
+      '@serenity-js/core': 3.49.3
       tiny-types: 2.0.5
 
-  '@serenity-js/webdriverio@3.49.1(@serenity-js/mocha@3.49.1(mocha@12.0.3))(@wdio/cli@9.33.1(@types/node@26.6.12)(bare-buffer@3.7.4)(expect-webdriverio@7.0.1)(supports-color@8.1.1))(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)(webdriverio@9.33.1(bare-buffer@3.7.4)(supports-color@8.1.1))':
+  '@serenity-js/webdriverio@3.49.3(@serenity-js/mocha@3.49.3(mocha@12.0.3))(@wdio/cli@9.33.1(@types/node@26.6.12)(bare-buffer@3.7.4)(expect-webdriverio@7.0.1)(supports-color@8.1.1))(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)(webdriverio@9.33.1(bare-buffer@3.7.4)(supports-color@8.1.1))':
     dependencies:
-      '@serenity-js/core': 3.49.1
-      '@serenity-js/rest': 3.49.1(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
-      '@serenity-js/web': 3.49.1
+      '@serenity-js/core': 3.49.3
+      '@serenity-js/rest': 3.49.3(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
+      '@serenity-js/web': 3.49.3
       '@wdio/cli': 9.33.1(@types/node@26.6.12)(bare-buffer@3.7.4)(expect-webdriverio@7.0.1)(supports-color@8.1.1)
-      '@wdio/reporter': 9.32.0
+      '@wdio/reporter': 9.33.1
       deepmerge: 4.3.1
       tiny-types: 2.0.5
       webdriverio: 9.33.1(bare-buffer@3.7.4)(supports-color@8.1.1)
     optionalDependencies:
-      '@serenity-js/mocha': 3.49.1(mocha@12.0.3)
+      '@serenity-js/mocha': 3.49.3(mocha@12.0.3)
     transitivePeerDependencies:
       - debug
       - supports-color
@@ -17206,11 +17187,11 @@ snapshots:
       '@rolldown/pluginutils': 1.1.2
       vite: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)
 
-  '@vitest/browser-playwright@5.1.2(playwright@1.65.2)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))(vitest@5.1.2)':
+  '@vitest/browser-playwright@5.1.2(playwright@1.66.1)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))(vitest@5.1.2)':
     dependencies:
       '@vitest/browser': 5.1.2(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))(vitest@5.1.2)
       '@vitest/mocker': 5.1.2(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))
-      playwright: 1.65.2
+      playwright: 1.66.1
       tinyrainbow: 3.2.1
       vitest: 5.1.2(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.3.0(@noble/hashes@1.8.2))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))
     transitivePeerDependencies:
@@ -17402,14 +17383,6 @@ snapshots:
       - utf-8-validate
       - webdriverio
 
-  '@wdio/logger@9.29.1':
-    dependencies:
-      chalk: 5.6.2
-      loglevel: 1.9.2
-      loglevel-plugin-prefix: 0.8.4
-      safe-regex2: 5.1.2
-      strip-ansi: 7.2.0
-
   '@wdio/logger@9.33.1':
     dependencies:
       chalk: 5.6.2
@@ -17437,14 +17410,6 @@ snapshots:
   '@wdio/repl@9.33.1':
     dependencies:
       '@types/node': 20.19.43
-
-  '@wdio/reporter@9.32.0':
-    dependencies:
-      '@types/node': 20.19.43
-      '@wdio/logger': 9.29.1
-      '@wdio/types': 9.32.0
-      diff: 8.0.4
-      object-inspect: 1.14.0
 
   '@wdio/reporter@9.33.1':
     dependencies:
@@ -17482,10 +17447,6 @@ snapshots:
       chalk: 5.6.2
       easy-table: 1.2.0
       pretty-ms: 9.3.1
-
-  '@wdio/types@9.32.0':
-    dependencies:
-      '@types/node': 20.19.43
 
   '@wdio/types@9.33.1':
     dependencies:
@@ -17963,12 +17924,11 @@ snapshots:
 
   axe-core@4.14.1: {}
 
-  axios@1.20.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1):
+  axios@1.22.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1):
     dependencies:
       follow-redirects: 1.16.3(debug@4.4.3(supports-color@8.1.1))
       form-data: 4.0.7
       https-proxy-agent: 5.0.1(supports-color@8.1.1)
-      proxy-from-env: 2.1.0
     transitivePeerDependencies:
       - debug
       - supports-color
@@ -20248,8 +20208,6 @@ snapshots:
 
   graceful-fs@4.2.10: {}
 
-  graceful-fs@4.2.11: {}
-
   graceful-fs@4.2.12: {}
 
   grapheme-splitter@1.0.4: {}
@@ -21545,7 +21503,7 @@ snapshots:
 
   lru-cache@10.4.3: {}
 
-  lru-cache@11.5.3: {}
+  lru-cache@11.6.0: {}
 
   lru-cache@11.6.4: {}
 
@@ -22830,11 +22788,11 @@ snapshots:
       pvutils: 1.2.0
       tslib: 2.9.1
 
-  playwright-core@1.65.2: {}
+  playwright-core@1.66.1: {}
 
-  playwright@1.65.2:
+  playwright@1.66.1:
     dependencies:
-      playwright-core: 1.65.2
+      playwright-core: 1.66.1
 
   pngjs@7.0.0: {}
 
@@ -23399,8 +23357,6 @@ snapshots:
       - supports-color
 
   proxy-from-env@1.1.0: {}
-
-  proxy-from-env@2.1.0: {}
 
   pump@3.0.4:
     dependencies:
@@ -25180,7 +25136,7 @@ snapshots:
       why-is-node-running: 3.2.1
     optionalDependencies:
       '@types/node': 26.6.12
-      '@vitest/browser-playwright': 5.1.2(playwright@1.65.2)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))(vitest@5.1.2)
+      '@vitest/browser-playwright': 5.1.2(playwright@1.66.1)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))(vitest@5.1.2)
       '@vitest/ui': 5.1.2(vitest@5.1.2)
       jsdom: 31.3.0(@noble/hashes@1.8.2)
     transitivePeerDependencies:
