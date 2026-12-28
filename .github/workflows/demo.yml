@@ -32,7 +32,7 @@ jobs:
           # Release tag whose latest.json feeds the frozen v1 updater endpoint (updater.json).
           # While empty, updater.json mirrors the latest release (pre-bridge behavior).
           # Once set, it must only ever change to a fixed bridge release that is also v1Compatible.
-          BRIDGE_RELEASE_TAG: ''
+          BRIDGE_RELEASE_TAG: 'v2.0.0'
         with:
           script: |
             const { createWriteStream, readFileSync, writeFileSync } = require("node:fs");
