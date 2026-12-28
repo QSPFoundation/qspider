@@ -1,0 +1,7 @@
+IMPORTANT: finish your current games before you update.
+Saves made in this version will NOT load in 2.0.0. If you are in the middle of a game, choose "No": you will be asked again the next time you start qSpider.
+Linux: 2.0.0 needs Ubuntu 22.04 or a distribution of similar age or newer.
+
+ВАЖНО: пройдите начатые игры до обновления.
+Сохранения из этой версии НЕ загрузятся в 2.0.0. Если вы ещё не прошли игру, выберите «Нет»: qSpider предложит обновление снова при следующем запуске.
+Linux: для 2.0.0 нужна Ubuntu 22.04 или другой дистрибутив не старше неё.

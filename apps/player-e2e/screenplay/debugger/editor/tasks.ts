@@ -2,6 +2,7 @@ import { equals } from '@serenity-js/assertions';
 import { Interaction, Question, Task } from '@serenity-js/core';
 import { Key, Press, Text } from '@serenity-js/web';
 import { ClickAt } from '../../support/click-at';
+import { WithEditorTrail } from '../../support/editor-trail';
 import { seeEventually } from '../../support/see-eventually';
 import {
   BreakpointLineNumbers,
@@ -68,16 +69,19 @@ export const ToggleLineBreakpoint = (line: number): Task => {
   const Expected = Question.about(`the breakpoints after toggling line ${line}`, () => expected);
   return Task.where(
     `#actor toggles the breakpoint on line ${line}`,
-    RevealEditorLine(line),
-    Interaction.where(`#actor notes the breakpoints the editor shows`, async (actor) => {
-      expected = describeBreakpoints(breakpointsAfterToggle(await actor.answer(ShownBreakpoints), line));
-    }),
-    ClickAt(EditorLineMargin(line), { x: 8, y: 8 }),
-    seeEventually(
-      EditorViewport,
-      () => ShownBreakpoints.as(describeBreakpoints),
-      equals(Expected),
-      `#actor sees only line ${line} change its breakpoint`,
+    WithEditorTrail(
+      `toggles the breakpoint on line ${line}`,
+      RevealEditorLine(line),
+      Interaction.where(`#actor notes the breakpoints the editor shows`, async (actor) => {
+        expected = describeBreakpoints(breakpointsAfterToggle(await actor.answer(ShownBreakpoints), line));
+      }),
+      ClickAt(EditorLineMargin(line), { x: 8, y: 8 }),
+      seeEventually(
+        EditorViewport,
+        () => ShownBreakpoints.as(describeBreakpoints),
+        equals(Expected),
+        `#actor sees only line ${line} change its breakpoint`,
+      ),
     ),
   );
 };

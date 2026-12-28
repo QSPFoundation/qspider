@@ -64,6 +64,8 @@
   "Stack overflow!": "Переполнение стека!",
   "Too many items in expression!": "Слишком много элементов в выражение!",
   "Can't load file!": "Не получилось загрузить файл!",
+  "This save can't be loaded": "Не удалось загрузить это сохранение",
+  "It was most likely made in an older version of the player. The save has not been deleted.": "Скорее всего, оно сделано в более старой версии плеера. Само сохранение не удалено.",
   "Game not loaded!": "Игра не загружена!",
   "Sign [:] not found!": "Не найден символ [:]!",
   "Can't add file!": "Не получилось добавить файл!",

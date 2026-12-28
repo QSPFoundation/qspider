@@ -86,7 +86,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
         with:
-          version: 12.28.0
+          version: 12.31.0
       - uses: actions/setup-node@v7
         with:
           node-version: 26
@@ -98,7 +98,7 @@ jobs:
         run: sudo apt-get update
       - name: Install Chromium's system packages (cached)
         id: chromium-pkgs
-        uses: awalsh128/cache-apt-pkgs-action@9b0ebd2696a96af6cadc7d8863f1facc97353a82 # v2.0.4
+        uses: awalsh128/cache-apt-pkgs-action@e2386ded6683564b40299d8b8e2ecd74275cd899 # v2.1.0
         with:
           packages: ${{ env.CHROMIUM_PKGS }}
           version: ${{ env.APT_CACHE_VERSION }}
@@ -123,7 +123,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
         with:
-          version: 12.28.0
+          version: 12.31.0
       - uses: actions/setup-node@v7
         with:
           node-version: 26
@@ -140,7 +140,7 @@ jobs:
         run: sudo apt-get update
       - name: Install Tauri build dependencies (cached)
         id: tauri-pkgs
-        uses: awalsh128/cache-apt-pkgs-action@9b0ebd2696a96af6cadc7d8863f1facc97353a82 # v2.0.4
+        uses: awalsh128/cache-apt-pkgs-action@e2386ded6683564b40299d8b8e2ecd74275cd899 # v2.1.0
         with:
           packages: ${{ env.TAURI_BUILD_PKGS }}
           version: ${{ env.APT_CACHE_VERSION }}
@@ -220,7 +220,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
         with:
-          version: 12.28.0
+          version: 12.31.0
       - uses: actions/setup-node@v7
         with:
           node-version: 26
@@ -231,7 +231,7 @@ jobs:
         run: sudo apt-get update
       - name: Install Chromium's system packages (cached)
         id: chromium-pkgs
-        uses: awalsh128/cache-apt-pkgs-action@9b0ebd2696a96af6cadc7d8863f1facc97353a82 # v2.0.4
+        uses: awalsh128/cache-apt-pkgs-action@e2386ded6683564b40299d8b8e2ecd74275cd899 # v2.1.0
         with:
           packages: ${{ env.CHROMIUM_PKGS }}
           version: ${{ env.APT_CACHE_VERSION }}
@@ -259,7 +259,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
         with:
-          version: 12.28.0
+          version: 12.31.0
       - uses: actions/setup-node@v7
         with:
           node-version: 26
@@ -270,7 +270,7 @@ jobs:
         run: sudo apt-get update
       - name: Install Chromium's system packages (cached)
         id: chromium-pkgs
-        uses: awalsh128/cache-apt-pkgs-action@9b0ebd2696a96af6cadc7d8863f1facc97353a82 # v2.0.4
+        uses: awalsh128/cache-apt-pkgs-action@e2386ded6683564b40299d8b8e2ecd74275cd899 # v2.1.0
         with:
           packages: ${{ env.CHROMIUM_PKGS }}
           version: ${{ env.APT_CACHE_VERSION }}
@@ -309,7 +309,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
         with:
-          version: 12.28.0
+          version: 12.31.0
       - uses: actions/setup-node@v7
         with:
           node-version: 26
@@ -324,7 +324,7 @@ jobs:
         run: sudo apt-get update
       - name: Install Tauri build dependencies (cached)
         id: tauri-pkgs
-        uses: awalsh128/cache-apt-pkgs-action@9b0ebd2696a96af6cadc7d8863f1facc97353a82 # v2.0.4
+        uses: awalsh128/cache-apt-pkgs-action@e2386ded6683564b40299d8b8e2ecd74275cd899 # v2.1.0
         with:
           packages: ${{ env.TAURI_BUILD_PKGS }}
           version: ${{ env.APT_CACHE_VERSION }}
@@ -333,7 +333,7 @@ jobs:
         run: echo '::error::No packages from TAURI_BUILD_PKGS installed or restored (see APT_CACHE_VERSION)' && exit 1
       - name: Install WebDriver, Xvfb and AT-SPI (cached)
         id: e2e-pkgs
-        uses: awalsh128/cache-apt-pkgs-action@9b0ebd2696a96af6cadc7d8863f1facc97353a82 # v2.0.4
+        uses: awalsh128/cache-apt-pkgs-action@e2386ded6683564b40299d8b8e2ecd74275cd899 # v2.1.0
         with:
           packages: ${{ env.DESKTOP_E2E_PKGS }}
           version: ${{ env.APT_CACHE_VERSION }}
@@ -387,7 +387,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
         with:
-          version: 12.28.0
+          version: 12.31.0
       - uses: actions/setup-node@v7
         with:
           node-version: 26
@@ -402,7 +402,7 @@ jobs:
         run: sudo apt-get update
       - name: Install Tauri build dependencies (cached)
         id: tauri-pkgs
-        uses: awalsh128/cache-apt-pkgs-action@9b0ebd2696a96af6cadc7d8863f1facc97353a82 # v2.0.4
+        uses: awalsh128/cache-apt-pkgs-action@e2386ded6683564b40299d8b8e2ecd74275cd899 # v2.1.0
         with:
           packages: ${{ env.TAURI_BUILD_PKGS }}
           version: ${{ env.APT_CACHE_VERSION }}
@@ -411,7 +411,7 @@ jobs:
         run: echo '::error::No packages from TAURI_BUILD_PKGS installed or restored (see APT_CACHE_VERSION)' && exit 1
       - name: Install WebDriver, Xvfb and AT-SPI (cached)
         id: e2e-pkgs
-        uses: awalsh128/cache-apt-pkgs-action@9b0ebd2696a96af6cadc7d8863f1facc97353a82 # v2.0.4
+        uses: awalsh128/cache-apt-pkgs-action@e2386ded6683564b40299d8b8e2ecd74275cd899 # v2.1.0
         with:
           packages: ${{ env.DESKTOP_E2E_PKGS }}
           version: ${{ env.APT_CACHE_VERSION }}

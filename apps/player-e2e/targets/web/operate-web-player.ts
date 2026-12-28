@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import type { Answerable, AnswersQuestions, PerformsActivities, UsesAbilities } from '@serenity-js/core';
 import type { PageElement } from '@serenity-js/web';
 import { ClickWhenPresent } from '../../screenplay/support/presence';
@@ -66,6 +67,40 @@ export class OperateWebPlayer extends OperatePlayer {
     // Serenity's web API has no file upload, so this uses the native Playwright page.
     const page = (await BrowseTheWebWithPlaywright.as(actor).currentPage()) as PlaywrightPage;
     await (await page.nativePage()).locator('#openGame').setInputFiles(path);
+  }
+
+  async replaceStoredSaves(actor: UsesAbilities & AnswersQuestions, path: string): Promise<void> {
+    const page = (await BrowseTheWebWithPlaywright.as(actor).currentPage()) as PlaywrightPage;
+    // The player's own store (libs/browser db.ts), written past the player: it has no way to import a save.
+    const replaced = await (
+      await page.nativePage()
+    ).evaluate(
+      (bytes) =>
+        new Promise<number>((resolve, reject) => {
+          const open = indexedDB.open('QspiderDatabase');
+          open.onerror = () => reject(open.error);
+          open.onsuccess = () => {
+            const db = open.result;
+            const transaction = db.transaction('gameSaves', 'readwrite');
+            let count = 0;
+            const cursors = transaction.objectStore('gameSaves').openCursor();
+            cursors.onsuccess = () => {
+              const cursor = cursors.result;
+              if (!cursor) return;
+              count++;
+              cursor.update({ ...cursor.value, data: new Uint8Array(bytes).buffer });
+              cursor.continue();
+            };
+            transaction.oncomplete = () => {
+              db.close();
+              resolve(count);
+            };
+            transaction.onabort = () => reject(transaction.error);
+          };
+        }),
+      [...readFileSync(path)],
+    );
+    if (!replaced) throw new Error('No stored save to replace');
   }
 
   async delayRequests(actor: UsesAbilities & AnswersQuestions, pathSuffix: string, ms: number): Promise<void> {

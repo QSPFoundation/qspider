@@ -64,6 +64,8 @@
   "Stack overflow!": "栈溢出！",
   "Too many items in expression!": "表达式中的项过多！",
   "Can't load file!": "无法加载文件！",
+  "This save can't be loaded": "无法加载此存档",
+  "It was most likely made in an older version of the player. The save has not been deleted.": "它很可能是由旧版本的播放器创建的。存档未被删除。",
   "Game not loaded!": "游戏未加载！",
   "Sign [:] not found!": "找不到符号[:]！",
   "Can't add file!": "无法添加文件！",

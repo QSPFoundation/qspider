@@ -34,6 +34,15 @@ export function startScenario(context: Mocha.Context): void {
 }
 
 /**
+ * Called last in every scenario that passed: mocha's own timer has bounded its steps, but on completion mocha also
+ * compares the test's whole duration, restarts included, with its timeout, and fails a passed test whose restart was
+ * slow. With the timeout off, that check is skipped.
+ */
+export function finishScenario(): void {
+  setTimeoutWhileRunning(scenarioTest, 0);
+}
+
+/**
  * Set from the moment a restart ends the app's session until it starts the next one: a restart that failed
  * in between (its exit wait timed out) leaves no session, and the next restart must only start one.
  */
