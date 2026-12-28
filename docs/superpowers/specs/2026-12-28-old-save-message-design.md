@@ -30,6 +30,7 @@ When loading a save fails, the engine error dialog shows, instead of the engine'
 
 - Other engine errors, including error 16 for a game file that fails to open, and errors with another code raised by the
   game's own code while a save loads (`$ongload`).
+  Accepted limit: a corrupt game file opened while a save loads also reports error 16, and gets the save message.
 - No converter, no mark on old saves in the list, no reading of the save's version.
 
 ## Approaches
