@@ -3,7 +3,7 @@ $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 New-Item -ItemType Directory -Force $Out | Out-Null
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, System.Windows.Forms, System.Drawing
-Add-Type -Namespace U -Name W -MemberDefinition '[DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);'
+Add-Type -Namespace U -Name W -MemberDefinition '[DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l); [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y); [DllImport("user32.dll")] public static extern void mouse_event(uint f, uint x, uint y, uint d, IntPtr e);'
 $A = [System.Windows.Automation.AutomationElement]; $S = [System.Windows.Automation.TreeScope]
 $True_ = [System.Windows.Automation.Condition]::TrueCondition
 $script:failed = @(); $script:n = 0
@@ -37,14 +37,18 @@ function WaitFor([string]$what, [int]$seconds, [scriptblock]$probe) {
 function Named([string[]]$procs, [string[]]$names) {
   Elements $procs | Where-Object { try { $names -contains ($_.Current.Name -replace '&', '').Trim() } catch { $false } } | Select-Object -First 1
 }
+function Click($el) {
+  $b = $el.Current.BoundingRectangle; [void][U.W]::SetCursorPos([int]($b.X + $b.Width / 2), [int]($b.Y + $b.Height / 2)); Start-Sleep -Milliseconds 150
+  [U.W]::mouse_event(2, 0, 0, 0, [IntPtr]::Zero); Start-Sleep -Milliseconds 60; [U.W]::mouse_event(4, 0, 0, 0, [IntPtr]::Zero); Start-Sleep -Milliseconds 300
+}
 function Press($el) {
   $p = $null
   if ($el.TryGetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern, [ref]$p)) { $p.Invoke(); return }
   if ($el.TryGetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern, [ref]$p)) { $p.Expand(); return }
   if ($el.TryGetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern, [ref]$p)) { $p.Select(); return }
-  $h = [IntPtr]$el.Current.NativeWindowHandle
-  if ($h -ne [IntPtr]::Zero) { [void][U.W]::PostMessage($h, 0xF5, [IntPtr]::Zero, [IntPtr]::Zero); return }
-  throw "cannot press '$($el.Current.Name)'"
+  $h = [int]$el.Current.NativeWindowHandle
+  if ($h -ne 0) { $h = [IntPtr]$h; [void][U.W]::PostMessage($h, 0xF5, [IntPtr]::Zero, [IntPtr]::Zero); return }
+  Click $el
 }
 function StopApp { Get-Process qSpider -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 3 }
 function Uninstall-Entries { @(Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -like '*spider*' }) }
@@ -56,7 +60,7 @@ try {
   $ok = WaitFor 'the language question' 30 { Named @($setupName) @('OK') }
   Shot 'v1-language'; if ($ok) { Press $ok }
   Check 'v1 installer finishes' ($inst.WaitForExit(90000))
-  $e = Uninstall-Entries; $e | Format-List DisplayName, DisplayVersion, InstallLocation, UninstallString | Out-String | Write-Host
+  $e = @(Uninstall-Entries); $e | Format-List DisplayName, DisplayVersion, InstallLocation, UninstallString | Out-String | Write-Host
   Check 'v1.3.1 is installed' ($e.Count -eq 1 -and $e[0].DisplayVersion -eq '1.3.1')
   $dir = $e[0].InstallLocation.Trim('"'); $exe = Join-Path $dir 'qSpider.exe'; Get-ChildItem $dir | Out-String | Write-Host
   Write-Host "installer language saved: $((Get-ItemProperty 'HKCU:\Software\QSPFoundation\qSpider' -ErrorAction SilentlyContinue).'Installer Language')"
@@ -80,7 +84,7 @@ try {
   $g = WaitFor 'the shelf with the game' 30 { Named @('qSpider', 'msedgewebview2') @('Saves game') }; Shot 'v1-shelf'; Dump 'v1-shelf' @('qSpider', 'msedgewebview2')
   Check 'v1 goes on after No, with the game on the shelf' ($null -ne $g)
   $lang = Elements @('qSpider') | Where-Object { try { $_.Current.ControlType.ProgrammaticName -match 'ComboBox' } catch { $false } } | Select-Object -First 1
-  if ($lang) { Press $lang; $ru = WaitFor 'Russian in the list' 5 { Named @('qSpider') @('Русский') }; if ($ru) { try { $ru.SetFocus() } catch { }; Press $ru; Start-Sleep 1; [System.Windows.Forms.SendKeys]::SendWait('{ENTER}') } }
+  if ($lang) { Click $lang; $ru = WaitFor 'Russian in the list' 5 { Named @('qSpider') @('Русский') }; Shot 'v1-languages'; if ($ru) { Click $ru } }
   Check 'v1 is in Russian' ($null -ne (WaitFor 'the Russian shelf' 8 { Named @('qSpider') @('Полка игр') })); Shot 'v1-russian'; Start-Sleep 3
   StopApp
 
@@ -99,7 +103,7 @@ try {
   Check 'the installer asks no question' (-not $asked)
   Check 'the new version starts by itself' ($null -ne $new)
   Start-Sleep 6; Shot 'v2-started'
-  $e = Uninstall-Entries; $e | Format-List DisplayName, DisplayVersion, InstallLocation | Out-String | Write-Host
+  $e = @(Uninstall-Entries); $e | Format-List DisplayName, DisplayVersion, InstallLocation | Out-String | Write-Host
   Check "one entry in installed apps, version $Expect" ($e.Count -eq 1 -and $e[0].DisplayVersion -eq $Expect)
   Check 'same install folder' ($e[0].InstallLocation.Trim('"') -eq $dir)
   $f = (Get-Item $exe).VersionInfo; Check 'the program file is new' ($f.ProductVersion -like '2.0.0*') $f.ProductVersion
