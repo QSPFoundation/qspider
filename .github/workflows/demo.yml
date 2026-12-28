@@ -35,7 +35,7 @@ jobs:
           BRIDGE_RELEASE_TAG: ''
         with:
           script: |
-            const { createWriteStream }  = require("node:fs");
+            const { createWriteStream, readFileSync, writeFileSync } = require("node:fs");
             const { pipeline } = require("node:stream/promises");
 
             const downloadLatestJson = async (release, outputPath) => {
@@ -55,6 +55,20 @@ jobs:
                 },
               });
               await pipeline(assetContent.data, createWriteStream(outputPath));
+
+              // tauri-action writes api.github.com asset URLs, which GitHub limits to 60 anonymous requests an hour
+              // per IP address: past that the update fails, and v1 shows no error. Use the plain download links.
+              const manifest = JSON.parse(readFileSync(outputPath, "utf8"));
+              for (const [name, platform] of Object.entries(manifest.platforms)) {
+                const assetId = platform.url.match(/^https:\/\/api\.github\.com\/.*\/releases\/assets\/(\d+)$/)?.[1];
+                if (!assetId) continue;
+                const asset = release.data.assets.find(({ id }) => id === Number(assetId));
+                if (!asset) {
+                  throw new Error(`${name}: ${platform.url} is not an asset of release ${release.data.tag_name}`);
+                }
+                platform.url = asset.browser_download_url;
+              }
+              writeFileSync(outputPath, JSON.stringify(manifest, null, 2));
             };
 
             const latestRelease = await github.rest.repos.getLatestRelease({
@@ -74,7 +88,6 @@ jobs:
             await downloadLatestJson(v1Release, "./dist/apps/player/updater.json");
 
             if (!bridgeTag) {
-              const { readFileSync } = require("node:fs");
               const manifest = JSON.parse(readFileSync("./dist/apps/player/updater.json", "utf8"));
               const bad = Object.entries(manifest.platforms ?? {}).filter(
                 ([, platform]) => !/\.(zip|tar\.gz)$/.test(platform.url)
