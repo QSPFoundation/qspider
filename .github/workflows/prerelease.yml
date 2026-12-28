@@ -156,6 +156,15 @@ jobs:
           sudo apt-get remove -y libunwind-14-dev || true
           sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev patchelf libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev libgstreamer-plugins-bad1.0-dev gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-libav gstreamer1.0-tools gstreamer1.0-x gstreamer1.0-alsa gstreamer1.0-gl gstreamer1.0-gtk3 gstreamer1.0-pulseaudio
       - run: pnpm install --frozen-lockfile
+      - name: read the update prompt text
+        id: update-prompt
+        shell: bash
+        # The player shows it when it offers this version. A pre-release (2.0.0-rc.1) uses its release's file (2.0.0).
+        run: |
+          version=$(node -p "require('./package.json').version.split('-')[0]")
+          file="docs/releases/$version-update-prompt.txt"
+          if [ -f "$file" ]; then text=$(tr -d '\r' < "$file"); else text=; echo "::notice::No $file: the update prompt has no notes"; fi
+          printf 'text<<UPDATE_PROMPT_END\n%s\nUPDATE_PROMPT_END\n' "$text" >> "$GITHUB_OUTPUT"
       - uses: tauri-apps/tauri-action@v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -164,4 +173,6 @@ jobs:
         with:
           releaseId: ${{ needs.create-release.outputs.release_id }}
           updaterJsonPreferNsis: true
+          # Only goes into latest.json (`notes`): the release itself exists already.
+          releaseBody: ${{ steps.update-prompt.outputs.text }}
           args: ${{ matrix.args }}
