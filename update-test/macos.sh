@@ -26,13 +26,22 @@ open "$APP"; wait_for 60 ui has 'is now available'; shot v1-prompt
 [ "$(ui has 'finish your current games')" = yes ]; check 'the prompt shows the warning in English' $?
 [ "$(ui has 'пройдите начатые игры')" = yes ]; check 'the prompt shows the warning in Russian' $?
 ui press No; sleep 2; wait_for 20 ui has 'Saves game'; check 'v1 goes on after No, with the game on the shelf' $?; shot v1-shelf
-ui clickrole AXPopUpButton; sleep 1.5; shot v1-languages; ui click 'Русский'; wait_for 8 ui has 'Полка игр'; check 'v1 is in Russian' $?; shot v1-russian; sleep 3; stop_app
+ui clickrole AXComboBox; sleep 1.5; shot v1-languages; ui click 'Русский'; wait_for 8 ui has 'Полка игр'; check 'v1 is in Russian' $?; shot v1-russian; sleep 3; stop_app
 
-# 4. Second start: choose Yes, then restart when asked.
-open "$APP"; wait_for 60 ui has 'is now available'; check 'v1 asks again on the next start' $?
+# Evidence for a failing update: can this machine fetch the package without a login, and what do v1 and macOS say?
+url=$(curl -sL https://gist.githubusercontent.com/srg-kostyrko/3d64e4845a9cbc5ddb8d87fb83c46082/raw/bridge-test.json | python3 -c 'import json,sys; print(json.load(sys.stdin)["platforms"]["darwin-aarch64"]["url"])')
+echo "package url: $url"
+probe() { curl -sIL -H 'Accept: application/octet-stream' -A tauri/updater "$url" | tr -d '\r' | grep -iE '^HTTP|ratelimit-(limit|remaining|reset)|^content-length|retry-after' | tr '\n' ' '; echo; }
+probe
+log stream --style compact --predicate 'process == "tccd" OR process == "syspolicyd" OR process CONTAINS[c] "qspider" OR eventMessage CONTAINS "AppManagement" OR eventMessage CONTAINS "SystemPolicyAppBundles"' >"$OUT/system.log" 2>/dev/null & LOGPID=$!
+
+# 4. Second start: choose Yes, then restart when asked. Started from the shell, so its error output is kept.
+RUST_BACKTRACE=1 "$APP/Contents/MacOS/qSpider" >"$OUT/v1-output.txt" 2>&1 &
+ wait_for 60 ui has 'is now available'; check 'v1 asks again on the next start' $?
 old=$(pgrep -if "$APP/Contents/MacOS/" | tr '\n' ' '); t=$SECONDS; ui press Yes
 for _ in $(seq 120); do [ "$(version)" = "$EXPECT" ] && break; sleep 0.5; done
 [ "$(version)" = "$EXPECT" ]; check "the app is replaced by $EXPECT" $? "after $((SECONDS - t))s, $(ls $APP/Contents/MacOS)"
+echo '--- v1 output'; tail -20 "$OUT/v1-output.txt"; echo '--- after'; probe; kill $LOGPID; grep -iE 'AppManagement|SystemPolicyAppBundles|deny|denied' "$OUT/system.log" | grep -i spider | tail -8 | cut -c1-300
 wait_for 20 ui has 'restart the application'; shot restart-prompt; ui press Yes
 new=; for _ in $(seq 50); do for p in $(pgrep -if "$APP/Contents/MacOS/"); do [[ " $old " == *" $p "* ]] || new=$p; done; [ -n "$new" ] && break; sleep 0.5; done
 [ -n "$new" ]; check 'the new version starts by itself' $? "old: $old new: $new"
