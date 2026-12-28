@@ -15,13 +15,13 @@
 
 Online player: [https://qspfoundation.github.io/qspider/](https://qspfoundation.github.io/qspider/)
 
-Current release - [1.4.0](https://github.com/QSPFoundation/qspider/releases/tag/v1.4.0)
+Current release - [2.0.0](https://github.com/QSPFoundation/qspider/releases/tag/v2.0.0)
 
-Windows: [download](https://github.com/QSPFoundation/qspider/releases/download/v1.4.0/qSpider_1.4.0_x64-setup.exe)
+Windows: [download](https://github.com/QSPFoundation/qspider/releases/download/v2.0.0/qSpider_2.0.0_x64-setup.exe)
 
-Macos: [download](https://github.com/QSPFoundation/qspider/releases/download/v1.4.0/qSpider_1.4.0_universal.dmg)
+Macos: [download](https://github.com/QSPFoundation/qspider/releases/download/v2.0.0/qSpider_2.0.0_universal.dmg)
 
-Linux: [deb](https://github.com/QSPFoundation/qspider/releases/download/v1.4.0/q-spider_1.4.0_amd64.deb) | [rpm](https://github.com/QSPFoundation/qspider/releases/download/v1.4.0/q-spider-1.4.0-1.x86_64.rpm) | [AppImage](https://github.com/QSPFoundation/qspider/releases/download/v1.4.0/q-spider_1.4.0_amd64.AppImage)
+Linux: [deb](https://github.com/QSPFoundation/qspider/releases/download/v2.0.0/qSpider_2.0.0_amd64.deb) | [rpm](https://github.com/QSPFoundation/qspider/releases/download/v2.0.0/qSpider-2.0.0-1.x86_64.rpm) | [AppImage](https://github.com/QSPFoundation/qspider/releases/download/v2.0.0/qSpider_2.0.0_amd64.AppImage)
 
 ## Development server
 
