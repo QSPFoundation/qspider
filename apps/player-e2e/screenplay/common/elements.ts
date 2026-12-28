@@ -8,6 +8,11 @@ export const ErrorAlerts = PageElements.located(By.css('[data-qa="error-alert"],
   'error alerts',
 );
 
+/** The Close button of the engine error dialog. */
+export const ErrorDialogCloseButton = PageElement.located(By.css('[role="alertdialog"] button')).describedAs(
+  'Close button of the error dialog',
+);
+
 /**
  * A hidden app-shell marker that appears once startup has fully run, including starting any game the
  * player was launched with (StartupMarker, libs/renderer). Present on the shelf and in a game.
