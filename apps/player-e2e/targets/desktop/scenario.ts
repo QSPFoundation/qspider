@@ -1,7 +1,7 @@
 import { actorCalled, engage } from '@serenity-js/core';
 import type { ScenarioBody, ScenarioFn } from '../../screenplay/support/scenario';
 import { desktopCast } from './cast';
-import { restartAppWithEmptyData, startScenario } from './fresh-app';
+import { finishScenario, restartAppWithEmptyData, startScenario } from './fresh-app';
 import { withFailureState } from '../../screenplay/support/failure-state';
 import { scenarioLocation, withLocation } from '../../screenplay/support/scenario-location';
 
@@ -14,6 +14,7 @@ const test = (title: string, body: ScenarioBody): void => {
     engage(desktopCast());
     const player = actorCalled('Player');
     await withLocation(location, () => withFailureState(player, () => body(player)));
+    finishScenario();
   });
 };
 
