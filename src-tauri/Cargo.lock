@@ -2764,7 +2764,7 @@ checksum = "740e594f0899d249fa3a476bb2bdb6e1854ab64aa7729113a19b16db138a0a1c"
 
 [[package]]
 name = "qspider"
-version = "2.0.0-rc.2"
+version = "2.0.0-rc.3"
 dependencies = [
  "mime_guess",
  "serde",

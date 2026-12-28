@@ -1,6 +1,6 @@
 [package]
 name = "qspider"
-version = "2.0.0-rc.2"
+version = "2.0.0-rc.3"
 description = "qSpider - player for QSP games"
 authors = [ "srg.kostyrko@gmail.com" ]
 license = "MIT"
