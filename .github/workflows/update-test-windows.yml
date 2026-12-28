@@ -1,0 +1,39 @@
+name: Update test (Windows)
+
+# Never merge. Installs the v1.3.1 test build (it reads the secret test update file), updates it through its own
+# prompt and checks the result. Runs on a push to this branch that touches the Windows test.
+on:
+  push:
+    branches: [update-test/v1-to-v2]
+    paths: [.github/workflows/update-test-windows.yml, update-test/windows.ps1]
+
+concurrency:
+  group: update-test-windows
+  cancel-in-progress: true
+
+permissions:
+  contents: write # only to read the draft release that holds the v1.3.1 test build
+
+jobs:
+  update:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Download the v1.3.1 test installer
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/905730382" > v1-setup.exe
+          ls -l v1-setup.exe
+      - name: Update v1.3.1 and check
+        shell: powershell
+        run: ./update-test/windows.ps1 -Setup "$PWD\v1-setup.exe" -Expect '2.0.0-rc.3' -Out "$PWD\out"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: update-test-windows
+          path: out
