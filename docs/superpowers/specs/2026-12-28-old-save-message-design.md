@@ -12,6 +12,8 @@ happened or whether the save is lost.
   the same as engine 3.0.0. Both are rejected, so the header cannot tell an old save.
 - The engine reports the same error (code 16) for old, newer, damaged and empty saves. It leaves the running game as it
   was, and the game can go on.
+- A load started by the game (`opengame`) reports the error twice, with the same location and line: once during the load
+  and once more after the player has answered the engine. Both are the same failure.
 
 ## What the player sees
 
@@ -26,8 +28,8 @@ When loading a save fails, the engine error dialog shows, instead of the engine'
 
 ## Not changed
 
-- Other engine errors, including error 16 for a game file that fails to open, and errors raised by the game's own code
-  while a save loads.
+- Other engine errors, including error 16 for a game file that fails to open, and errors with another code raised by the
+  game's own code while a save loads (`$ongload`).
 - No converter, no mark on old saves in the list, no reading of the save's version.
 
 ## Approaches
