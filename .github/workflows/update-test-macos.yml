@@ -1,0 +1,36 @@
+name: Update test (macOS)
+
+# Never merge. Same as the Windows test, on macOS. Runs on a push to this branch that touches the macOS test.
+on:
+  push:
+    branches: [update-test/v1-to-v2]
+    paths: [.github/workflows/update-test-macos.yml, update-test/macos.sh, update-test/ui.js]
+
+concurrency:
+  group: update-test-macos
+  cancel-in-progress: true
+
+permissions:
+  contents: write # only to read the draft release that holds the v1.3.1 test build
+
+jobs:
+  update:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Download the v1.3.1 test build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/905734045" > v1.dmg
+          ls -l v1.dmg
+      - name: Update v1.3.1 and check
+        run: bash update-test/macos.sh "$PWD/v1.dmg" 2.0.0-rc.3 "$PWD/out"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: update-test-macos
+          path: out
