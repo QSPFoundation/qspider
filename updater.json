@@ -1,23 +1,55 @@
 {
-  "version": "1.3.1",
-  "notes": "",
-  "pub_date": "2024-10-04T14:33:39.218Z",
+  "version": "2.0.0",
+  "notes": "IMPORTANT: finish your current games before you update.\nSaves made in this version will NOT load in 2.0.0. If you are in the middle of a game, choose \"No\": you will be asked again the next time you start qSpider.\nLinux: 2.0.0 needs Ubuntu 22.04 or a distribution of similar age or newer.\n\nВАЖНО: пройдите начатые игры до обновления.\nСохранения из этой версии НЕ загрузятся в 2.0.0. Если вы ещё не прошли игру, выберите «Нет»: qSpider предложит обновление снова при следующем запуске.\nLinux: для 2.0.0 нужна Ubuntu 22.04 или другой дистрибутив не старше неё.",
+  "pub_date": "2026-12-28T15:48:47.633Z",
   "platforms": {
-    "darwin-aarch64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSZkdVS0Z3ZTd4RlpVYk5mVVJhdWZLWm1qTmthUGxEdE1EanpUWUxYWjVNVnNJSTFHWHRjamlFSUlYVW5RemVZTTR1dk4wOEJnT0plcG9nMkpTcXFqVE9mNXpMZ29jWUFNPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzI4MDUyMjEwCWZpbGU6cVNwaWRlci5hcHAudGFyLmd6CmNGUHVLd0JYdjhSY1Q5b2c5NXUyTUVqcU41QThqTFBZWXlybkJQRHhrajQ1RFZIbjhXK2g5bFozOWVDczI5QWhXOEY0MUt1ZWd6OGhmWXo1Q0hzMUJ3PT0K",
-      "url": "https://github.com/QSPFoundation/qspider/releases/latest/download/qSpider_universal.app.tar.gz"
-    },
-    "darwin-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSZkdVS0Z3ZTd4RlpVYk5mVVJhdWZLWm1qTmthUGxEdE1EanpUWUxYWjVNVnNJSTFHWHRjamlFSUlYVW5RemVZTTR1dk4wOEJnT0plcG9nMkpTcXFqVE9mNXpMZ29jWUFNPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzI4MDUyMjEwCWZpbGU6cVNwaWRlci5hcHAudGFyLmd6CmNGUHVLd0JYdjhSY1Q5b2c5NXUyTUVqcU41QThqTFBZWXlybkJQRHhrajQ1RFZIbjhXK2g5bFozOWVDczI5QWhXOEY0MUt1ZWd6OGhmWXo1Q0hzMUJ3PT0K",
-      "url": "https://github.com/QSPFoundation/qspider/releases/latest/download/qSpider_universal.app.tar.gz"
-    },
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSZkdVS0Z3ZTd4RmIwSllDV3gzOTZDeGVUVU5hSHl2RG00emFKblphL0gwR1gwdW5xZWMxaWhxMEtwVFpvbXgyZExicWtZUXpqdlFpSVlkMXBqTHBLbUtYVGFGZmR4NHc0PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzI4MDUyMzcxCWZpbGU6cVNwaWRlcl8xLjMuMV94NjQtc2V0dXAubnNpcy56aXAKS2pVUTNlMU1VY0RjTVFiQUJPTVpaTlZYU1haalJFUEFFTllrYmJQV3B1dGNlY1Bnb3JqUndBRUJFWFYvY1B5RG9qNUVENGNLMmIvcHZuY2VnSFFXQ0E9PQo=",
-      "url": "https://github.com/QSPFoundation/qspider/releases/latest/download/qSpider_1.3.1_x64-setup.nsis.zip"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSZkdVS0Z3ZTd4RmZUd1gvVmd0ZkNaRTNBOWJNRWhoc3Bzb0lmaTJGZHFsdjB2NXNnT25aMlB2REFmQTVNcVhtb054Sm9rVTF2ZWE4bXlrZTcxenJ6WDJkdTk3eTg5dUFvPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NDcxMzAzCWZpbGU6cVNwaWRlcl8yLjAuMF94NjQtc2V0dXAubnNpcy56aXAJdmVyc2lvbjoyLjAuMApnVzdwZW4vU0ZsdE5ab1FHcDI1Y3lnTlBuc3A4VGp6MjBiQ243ODNaS0x1MzhieklKMGk3WmR6cnU4YlVzdjZnTFo1WHVNQWtNK1k5TExCd09VUCtEZz09Cg==",
+      "url": "https://github.com/QSPFoundation/qspider/releases/download/v2.0.0/qSpider_2.0.0_x64-setup.nsis.zip"
+    },
+    "windows-x86_64-nsis": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSZkdVS0Z3ZTd4RlZoa3FEekVkeVpqV0tuWGtCMWpBT0Nlb3JoSXB2eXFaUCt6eFlXWGhsZHpTWExyMllqeXlnQWF0T2ViUkI0WnZSVDgxQmI0MHhIVUJINW9lWm53NXdjPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NDcxMzAzCWZpbGU6cVNwaWRlcl8yLjAuMF94NjQtc2V0dXAuZXhlCXZlcnNpb246Mi4wLjAKOTJ1WWN2aVNKREJueTFJZmtna2trRE9FS25IaGF1MWU2TC9IK3hHNnk1bEdCRGRtVTZLVHVpRlVFVnd0eit6c0NIeFJlYjVmL3BrV05rTzM4RDh3Q3c9PQo=",
+      "url": "https://github.com/QSPFoundation/qspider/releases/download/v2.0.0/qSpider_2.0.0_x64-setup.exe"
     },
     "linux-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSZkdVS0Z3ZTd4RldrdHhyUEpPbi9NYUg2U1NHTGZZbVFHVmdFTmRYNDdHb2FocWExSWVxakk5VFBKSTlnSUVmYWNhM0tpbEVuN1kzL1VIOUlnMzc3bXVnRmE4RnJrZndBPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzI4MDUyNDEwCWZpbGU6cS1zcGlkZXJfMS4zLjFfYW1kNjQuQXBwSW1hZ2UudGFyLmd6ClZ0dU5FUW54QTN2dVhrdVgySExxYnZseDlFU29ZWUwyT1l6L0ZXelR4UGZYM2lMWFJsNnNnZkh1QlFjS1h6SWszNnMrOVFUQTlBRE9LdVJtT1Zlb0F3PT0K",
-      "url": "https://github.com/QSPFoundation/qspider/releases/latest/download/q-spider_1.3.1_amd64.AppImage.tar.gz"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSZkdVS0Z3ZTd4RlhxWkZldUIrYlhKU3BDa0F1TFhwSWZKdWZGSExUSWp5Y2VkTk11N2RPNWx5RnJGSE85YStBK1BxKzZFQ0xCMjQzMEszWmVramQ1d2N6QytpbDRuWUF3PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NDcxNTQ2CWZpbGU6cVNwaWRlcl8yLjAuMF9hbWQ2NC5BcHBJbWFnZS50YXIuZ3oJdmVyc2lvbjoyLjAuMAo4eGRXNGtzSzVHYU8vbE5IbmE3V2lleld0Rm54cmlqVnZnVDA0VS8xalV2RnNNMmpIa2tiUTMwWTZVczFJa0hMbWJWYzY5SmJvL1JQcUQzSnNlYUJBQT09Cg==",
+      "url": "https://github.com/QSPFoundation/qspider/releases/download/v2.0.0/qSpider_2.0.0_amd64.AppImage.tar.gz"
+    },
+    "linux-x86_64-appimage": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSZkdVS0Z3ZTd4RmJTbUYwRzBXZlNMYU9qelYzTHBuWUEyRThzWGljeXI3Z3ZpQ1h3cE5YR2pTTUc2aVhNUDhlclptNE4wUmViMTZ4eFloRmZzZ1JPdmkrVzBCZXJ0R0FNPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NDcxNTQ2CWZpbGU6cVNwaWRlcl8yLjAuMF9hbWQ2NC5BcHBJbWFnZQl2ZXJzaW9uOjIuMC4wCnptbXRvZHlPdlhLbWZqeDBkZnV6QlJ0bm5UcDFRbmQvdnhzYlNLb0RBVk9haXZMSE1NS29vTTZkeVNUckF1ekRncVdIcjhCSnMwcVFkc2VyZWNNa0FRPT0K",
+      "url": "https://github.com/QSPFoundation/qspider/releases/download/v2.0.0/qSpider_2.0.0_amd64.AppImage"
+    },
+    "linux-x86_64-deb": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSZkdVS0Z3ZTd4RmNqc3Y5SHo5bHFGb21sZFhnNjMydms2a1ZGaWNMTDBLK2w1WTBrSnFUUVhSL0h5dHdIK3RJQWgzY2xlMFJVL3VkeUk5cVh5QkNBQUhTdmJwS3dtK2drPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NDcxNTQ2CWZpbGU6cVNwaWRlcl8yLjAuMF9hbWQ2NC5kZWIJdmVyc2lvbjoyLjAuMAozVkI4VWZuZkV2YkUzVGRpWC9LVjRJUWdHdnMwcXZqellTTERCK01FMVd2THVSQUVRQXpPTS80V2xncmhKTXp4K29EQlZZeDhKSnFnVVRrL05Vb1VEQT09Cg==",
+      "url": "https://github.com/QSPFoundation/qspider/releases/download/v2.0.0/qSpider_2.0.0_amd64.deb"
+    },
+    "linux-x86_64-rpm": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSZkdVS0Z3ZTd4RldwelpFcU1Vc01ENXpieTUvRyt0djA3TTBvcy9qd0trOXhlTjdSTUo3V1p2bEhpMjJDdUNJZzh3c0YxZEx0RFdCV0lCMm53bUFwUmpJR2VYdlNEdXd3PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NDcxNTQ2CWZpbGU6cVNwaWRlci0yLjAuMC0xLng4Nl82NC5ycG0JdmVyc2lvbjoyLjAuMApOOEM3TFhkd1gyS3d5UWZKUFF0aUJqSmVQVEpBdjAxNExNRURXb0ZhMCt5cklNZk5kYUIzMWFyWkZkNWw2ckdKM0hiZHlxRTZlSDlhT2h1b3o0L3BEQT09Cg==",
+      "url": "https://github.com/QSPFoundation/qspider/releases/download/v2.0.0/qSpider-2.0.0-1.x86_64.rpm"
+    },
+    "darwin-aarch64": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSZkdVS0Z3ZTd4RlV6Uk42WkZMNS9CWFdMQmR2NjJ5c3hGbXI1THZtTmVJUmZZY0pNMnJWVTFOYkNtYUZJelhIb1lmbTdiSDJrMEdKN0JpZ21zUEttY1dmWWt0Zmo3UlFjPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NDcyOTA5CWZpbGU6cVNwaWRlci5hcHAudGFyLmd6CXZlcnNpb246Mi4wLjAKcjRkcEIxczVBY0xMZytCcmtjVW9uMk9IdFZXUGorYVp3UGZ5cTJxTm1OTWZPclVhUHVPL2tMaW1xMnpkSFhWMGJLMXVUV3Vsa3BQemdtek9uYXl6QUE9PQo=",
+      "url": "https://github.com/QSPFoundation/qspider/releases/download/v2.0.0/qSpider_2.0.0_universal.app.tar.gz"
+    },
+    "darwin-x86_64": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSZkdVS0Z3ZTd4RlV6Uk42WkZMNS9CWFdMQmR2NjJ5c3hGbXI1THZtTmVJUmZZY0pNMnJWVTFOYkNtYUZJelhIb1lmbTdiSDJrMEdKN0JpZ21zUEttY1dmWWt0Zmo3UlFjPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NDcyOTA5CWZpbGU6cVNwaWRlci5hcHAudGFyLmd6CXZlcnNpb246Mi4wLjAKcjRkcEIxczVBY0xMZytCcmtjVW9uMk9IdFZXUGorYVp3UGZ5cTJxTm1OTWZPclVhUHVPL2tMaW1xMnpkSFhWMGJLMXVUV3Vsa3BQemdtek9uYXl6QUE9PQo=",
+      "url": "https://github.com/QSPFoundation/qspider/releases/download/v2.0.0/qSpider_2.0.0_universal.app.tar.gz"
+    },
+    "darwin-universal": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSZkdVS0Z3ZTd4RlV6Uk42WkZMNS9CWFdMQmR2NjJ5c3hGbXI1THZtTmVJUmZZY0pNMnJWVTFOYkNtYUZJelhIb1lmbTdiSDJrMEdKN0JpZ21zUEttY1dmWWt0Zmo3UlFjPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NDcyOTA5CWZpbGU6cVNwaWRlci5hcHAudGFyLmd6CXZlcnNpb246Mi4wLjAKcjRkcEIxczVBY0xMZytCcmtjVW9uMk9IdFZXUGorYVp3UGZ5cTJxTm1OTWZPclVhUHVPL2tMaW1xMnpkSFhWMGJLMXVUV3Vsa3BQemdtek9uYXl6QUE9PQo=",
+      "url": "https://github.com/QSPFoundation/qspider/releases/download/v2.0.0/qSpider_2.0.0_universal.app.tar.gz"
+    },
+    "darwin-aarch64-app": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSZkdVS0Z3ZTd4RlV6Uk42WkZMNS9CWFdMQmR2NjJ5c3hGbXI1THZtTmVJUmZZY0pNMnJWVTFOYkNtYUZJelhIb1lmbTdiSDJrMEdKN0JpZ21zUEttY1dmWWt0Zmo3UlFjPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NDcyOTA5CWZpbGU6cVNwaWRlci5hcHAudGFyLmd6CXZlcnNpb246Mi4wLjAKcjRkcEIxczVBY0xMZytCcmtjVW9uMk9IdFZXUGorYVp3UGZ5cTJxTm1OTWZPclVhUHVPL2tMaW1xMnpkSFhWMGJLMXVUV3Vsa3BQemdtek9uYXl6QUE9PQo=",
+      "url": "https://github.com/QSPFoundation/qspider/releases/download/v2.0.0/qSpider_2.0.0_universal.app.tar.gz"
+    },
+    "darwin-x86_64-app": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSZkdVS0Z3ZTd4RlV6Uk42WkZMNS9CWFdMQmR2NjJ5c3hGbXI1THZtTmVJUmZZY0pNMnJWVTFOYkNtYUZJelhIb1lmbTdiSDJrMEdKN0JpZ21zUEttY1dmWWt0Zmo3UlFjPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NDcyOTA5CWZpbGU6cVNwaWRlci5hcHAudGFyLmd6CXZlcnNpb246Mi4wLjAKcjRkcEIxczVBY0xMZytCcmtjVW9uMk9IdFZXUGorYVp3UGZ5cTJxTm1OTWZPclVhUHVPL2tMaW1xMnpkSFhWMGJLMXVUV3Vsa3BQemdtek9uYXl6QUE9PQo=",
+      "url": "https://github.com/QSPFoundation/qspider/releases/download/v2.0.0/qSpider_2.0.0_universal.app.tar.gz"
+    },
+    "darwin-universal-app": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSZkdVS0Z3ZTd4RlV6Uk42WkZMNS9CWFdMQmR2NjJ5c3hGbXI1THZtTmVJUmZZY0pNMnJWVTFOYkNtYUZJelhIb1lmbTdiSDJrMEdKN0JpZ21zUEttY1dmWWt0Zmo3UlFjPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NDcyOTA5CWZpbGU6cVNwaWRlci5hcHAudGFyLmd6CXZlcnNpb246Mi4wLjAKcjRkcEIxczVBY0xMZytCcmtjVW9uMk9IdFZXUGorYVp3UGZ5cTJxTm1OTWZPclVhUHVPL2tMaW1xMnpkSFhWMGJLMXVUV3Vsa3BQemdtek9uYXl6QUE9PQo=",
+      "url": "https://github.com/QSPFoundation/qspider/releases/download/v2.0.0/qSpider_2.0.0_universal.app.tar.gz"
     }
   }
 }
