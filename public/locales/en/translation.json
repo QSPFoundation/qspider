@@ -64,6 +64,8 @@
   "Stack overflow!": "Stack overflow!",
   "Too many items in expression!": "Too many items in expression!",
   "Can't load file!": "Can't load file!",
+  "This save can't be loaded": "This save can't be loaded",
+  "It was most likely made in an older version of the player. The save has not been deleted.": "It was most likely made in an older version of the player. The save has not been deleted.",
   "Game not loaded!": "Game not loaded!",
   "Sign [:] not found!": "Sign [:] not found!",
   "Can't add file!": "Can't add file!",

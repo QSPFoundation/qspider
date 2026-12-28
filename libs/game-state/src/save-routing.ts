@@ -1,5 +1,6 @@
 // The routing and the handshakes of saving and loading (save.ts, pause-screen.ts, qsp-api.ts), apart from the
 // storage and the engine. Light: only xoid atoms.
+import type { QspErrorData } from '@qsp/wasm-engine';
 import { create } from 'xoid';
 
 /** Set while the engine waits on a load (OPENGAME): the player answers it when the load is done. */
@@ -19,6 +20,51 @@ export function saveCommandTarget(context: SaveContext): SaveTarget | null {
   if (context.slot_index > 0) return { slot: context.slot_index };
   if (context.save_path) return { path: context.save_path };
   return null;
+}
+
+/** The engine's "Can't load file!": it rejected a save (made by an older engine, damaged) or a game file. */
+const CANT_LOAD_FILE = 16;
+
+export type ErrorPlace = Pick<QspErrorData, 'errorCode' | 'location' | 'actionIndex' | 'line'>;
+export interface SaveLoadState {
+  loading: boolean;
+  /** The error of the last save load, if the engine rejected the save. */
+  failedAt: ErrorPlace | null;
+}
+
+const saveLoad: SaveLoadState = { loading: false, failedAt: null };
+
+/**
+ * Whether an engine error is a save the engine rejected. A load the game started (OPENGAME) reports it twice, the
+ * second time from the same place after the load is over.
+ */
+export function isFailedSaveLoad(error: ErrorPlace, { loading, failedAt }: SaveLoadState): boolean {
+  if (error.errorCode !== CANT_LOAD_FILE) return false;
+  if (loading) return true;
+  return (
+    failedAt !== null &&
+    error.location === failedAt.location &&
+    error.actionIndex === failedAt.actionIndex &&
+    error.line === failedAt.line
+  );
+}
+
+/** Runs the engine's load of a save, so that its error is known as a failed save load (`noteEngineError`). */
+export async function trackSaveLoad(load: () => Promise<void>): Promise<void> {
+  saveLoad.loading = true;
+  saveLoad.failedAt = null;
+  try {
+    await load();
+  } finally {
+    saveLoad.loading = false;
+  }
+}
+
+/** Whether this engine error is a failed save load; remembers it for its second report. */
+export function noteEngineError(error: ErrorPlace): boolean {
+  const failed = isFailedSaveLoad(error, saveLoad);
+  if (failed) saveLoad.failedAt = error;
+  return failed;
 }
 
 /** A save is stored: answers the engine's SAVEGAME, if it waits, and drops the saves panel's request. */

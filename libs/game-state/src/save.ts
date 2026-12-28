@@ -13,6 +13,7 @@ import {
   resumeAfterLoad,
   saveCommandTarget,
   saveLoadedCallback$,
+  trackSaveLoad,
   type QspSaveCommand,
   type SaveContext,
   type SaveTarget,
@@ -53,6 +54,11 @@ async function saveTo(target: SaveTarget): Promise<void> {
   await loadSaveList();
 }
 
+async function loadSaveData(data: ArrayBuffer): Promise<void> {
+  resetWatchBaseline(); // a loaded save is a new baseline, not a change
+  await trackSaveLoad(async () => qspApi$.value?.loadSave(data));
+}
+
 async function restoreFrom(target: SaveTarget): Promise<void> {
   const currentGame = currentGameEntry$.value;
   if (!currentGame) return;
@@ -62,10 +68,7 @@ async function restoreFrom(target: SaveTarget): Promise<void> {
         ? await getStorage().getSaveDataBySlot(currentGame.id, target.slot)
         : await getStorage().getSaveDataByKey(currentGame.id, target.path);
     // Engine contract (load_save event): the callback runs after api.loadSave has restored the state.
-    if (saveData) {
-      resetWatchBaseline(); // a loaded save is a new baseline, not a change
-      await qspApi$.value?.loadSave(saveData);
-    }
+    if (saveData) await loadSaveData(saveData);
   } finally {
     // Always resume the engine, even if reading or restoring the save failed.
     resumeAfterLoad();
@@ -105,10 +108,7 @@ export async function quickLoad(): Promise<void> {
   if (!currentGame) return;
   await withCounterPaused(async () => {
     const saveData = await getStorage().getSaveDataByKey(currentGame.id, QUICK_SAVE_KEY);
-    if (saveData) {
-      resetWatchBaseline(); // a loaded save is a new baseline, not a change
-      await qspApi$.value?.loadSave(saveData);
-    }
+    if (saveData) await loadSaveData(saveData);
   });
 }
 
