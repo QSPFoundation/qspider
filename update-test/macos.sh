@@ -31,20 +31,21 @@ ui clickrole AXComboBox; sleep 1.5; shot v1-languages; ui click 'Русский'
 # Evidence for a failing update: can this machine fetch the package without a login, and what do v1 and macOS say?
 url=$(curl -sL https://gist.githubusercontent.com/srg-kostyrko/3d64e4845a9cbc5ddb8d87fb83c46082/raw/bridge-test.json | python3 -c 'import json,sys; print(json.load(sys.stdin)["platforms"]["darwin-aarch64"]["url"])')
 echo "package url: $url"
-probe() { curl -sIL -H 'Accept: application/octet-stream' -A tauri/updater "$url" | tr -d '\r' | grep -iE '^HTTP|ratelimit-(limit|remaining|reset)|^content-length|retry-after' | tr '\n' ' '; echo; }
+probe() { # the limit of this IP address (asking for it is free), then the package itself
+  curl -s https://api.github.com/rate_limit | python3 -c 'import json,sys; c=json.load(sys.stdin)["resources"]["core"]; print("anonymous limit:", c["remaining"], "of", c["limit"], "left")'
+  echo "package: $(curl -sIL -o /dev/null -w '%{http_code}' -H 'Accept: application/octet-stream' -A tauri/updater "$url")"
+}
 probe
 log stream --style compact --predicate 'process == "tccd" OR process == "syspolicyd" OR process CONTAINS[c] "qspider" OR eventMessage CONTAINS "AppManagement" OR eventMessage CONTAINS "SystemPolicyAppBundles"' >"$OUT/system.log" 2>/dev/null & LOGPID=$!
 sudo fs_usage -w -f filesys qSpider >"$OUT/fs.log" 2>&1 &
 
-# 4. Second start: choose Yes, then restart when asked. Started from the shell, so its error output is kept.
-RUST_BACKTRACE=1 "$APP/Contents/MacOS/qSpider" >"$OUT/v1-output.txt" 2>&1 &
- wait_for 60 ui has 'is now available'; check 'v1 asks again on the next start' $?
+# 4. Second start: choose Yes, then restart when asked. Started as a double-click does.
+open "$APP";  wait_for 60 ui has 'is now available'; check 'v1 asks again on the next start' $?
 old=$(pgrep -if "$APP/Contents/MacOS/" | tr '\n' ' '); t=$SECONDS; ui press Yes
 for _ in $(seq 120); do [ "$(version)" = "$EXPECT" ] && break; sleep 0.5; done
 [ "$(version)" = "$EXPECT" ]; check "the app is replaced by $EXPECT" $? "after $((SECONDS - t))s, $(ls $APP/Contents/MacOS)"
-echo '--- v1 output'; tail -20 "$OUT/v1-output.txt"; echo '--- after'; probe; kill $LOGPID; sudo pkill fs_usage; sleep 1
+echo '--- after'; probe; sudo pkill fs_usage; sleep 1
 echo '--- file operations'; grep -E 'rename|mkdir|unlink|rmdir|\[ *[0-9]+\]' "$OUT/fs.log" | grep -E 'Applications|tauri_current_app' | cut -c1-230 | head -40
-grep -iE 'AppManagement|SystemPolicyAppBundles|deny|denied' "$OUT/system.log" | grep -i spider | tail -8 | cut -c1-300
 wait_for 20 ui has 'restart the application'; shot restart-prompt; ui press Yes
 new=; for _ in $(seq 50); do for p in $(pgrep -if "$APP/Contents/MacOS/"); do [[ " $old " == *" $p "* ]] || new=$p; done; [ -n "$new" ] && break; sleep 0.5; done
 [ -n "$new" ]; check 'the new version starts by itself' $? "old: $old new: $new"
@@ -59,4 +60,12 @@ ui click 'Go to room'; sleep 1.5; ui click 'Load'; wait_for 10 ui has 'Загр�
 ui click 'Загрузить'; wait_for 10 ui has 'Не удалось загрузить это сохранение'; check 'the old save shows the new message' $?; shot v2-message
 [ "$(md5 -q "$DATA/saves/saves/__1")" = "$sum" ]; check 'the save file is unchanged' $?
 ls -t ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i spider && cp ~/Library/Logs/DiagnosticReports/*pider* "$OUT/"
+# 6. The update alone, four more times, always started as a double-click does.
+m=$(hdiutil attach -nobrowse "$DMG" | grep -o '/Volumes/.*' | head -1)
+for k in 1 2 3 4; do
+  stop_app; rm -rf "$APP"; cp -R "$m/qSpider.app" /Applications/; echo "--- repeat $k"; probe; open "$APP"; wait_for 60 ui has 'is now available'; ui press Yes
+  for _ in $(seq 60); do [ "$(version)" = "$EXPECT" ] && break; sleep 0.5; done
+  [ "$(version)" = "$EXPECT" ]; check "repeat $k: replaced" $? "$(version)"; [ "$(version)" = "$EXPECT" ] || { probe; shot "repeat-$k"; }
+done
+grep -iE 'AppManagement|SystemPolicyAppBundles' "$OUT/system.log" | tail -10 | cut -c1-300
 echo "failed: ${#failed[@]} ${failed[*]}"; [ ${#failed[@]} = 0 ]
