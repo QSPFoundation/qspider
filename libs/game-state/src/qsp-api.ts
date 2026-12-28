@@ -30,6 +30,7 @@ import {
 } from './panels';
 import { baseUrl$, currentGameEntry$, requestSavesPanel } from './current-game';
 import { gameSavedCallback$, restoreFromPath, saveLoadedCallback$, saveToPath } from './save';
+import { noteEngineError } from './save-routing';
 import { counterDelay$, withCounterPaused } from './counter';
 import { wait$ } from './wait';
 import { convertQsps, prepareContent, prepareList, prepareObjectList } from './utils';
@@ -68,7 +69,9 @@ export async function openGameSource(api: QspAPI, source: ArrayBuffer): Promise<
   await api.openGame(source);
   gameOpenEpoch$.update((n) => n + 1);
 }
-export const qspError$ = atom<QspErrorData | null>(null);
+/** An engine error to show; `failedSaveLoad`: the engine rejected a save, which has its own message. */
+export type PlayerError = QspErrorData & { failedSaveLoad: boolean };
+export const qspError$ = atom<PlayerError | null>(null);
 export const qspiderModule$ = atom(writeQsp(readQsps(qspiderModuleContent)));
 
 let wasmBinary: ArrayBuffer | null = null;
@@ -174,7 +177,7 @@ qspApi$.subscribe((api) => {
   on('version', (type, callback) => {
     return callback(versionAnswer(type, windowManager) ?? api.version());
   });
-  on('error', qspError$.set);
+  on('error', (error) => qspError$.set({ ...error, failedSaveLoad: noteEngineError(error) }));
   on('system_cmd', (cmd: string): void => {
     const _cmd = parseSystemCmd(cmd);
     if (_cmd === null) return;

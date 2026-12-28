@@ -1,3 +1,5 @@
+import { copyFileSync, existsSync, readdirSync } from 'node:fs';
+import { basename, join } from 'node:path';
 import type { Answerable, AnswersQuestions, PerformsActivities, UsesAbilities } from '@serenity-js/core';
 import type { PageElement } from '@serenity-js/web';
 import { StartupFinishedMarker } from '../../screenplay/common/elements';
@@ -7,6 +9,7 @@ import { ClickWhenPresent, waitUntilPresent } from '../../screenplay/support/pre
 import { appRunning, expectAppExit, restartAppKeepingData, restartAppKeepingDataWith } from './fresh-app';
 import { pickFileInNativeDialog } from './native-dialog';
 import { desktopPlatform } from './platform';
+import { ENV_APP_DATA_DIRS, requireEnv } from './platform/env';
 
 /**
  * The desktop player: tauri-driver launches the app with the test pack's game.cfg as `--file=<game.cfg>`
@@ -66,6 +69,17 @@ export class OperateDesktopPlayer extends OperatePlayer {
 
   async expectAppExit(_actor: UsesAbilities & AnswersQuestions): Promise<void> {
     expectAppExit();
+  }
+
+  async replaceStoredSaves(_actor: UsesAbilities & AnswersQuestions, path: string): Promise<void> {
+    // The app reads a save from its file at every load (libs/desktop tauri-storage.ts: <game id>/saves/<key>).
+    const dataDirs = JSON.parse(requireEnv(ENV_APP_DATA_DIRS)) as string[];
+    const saves = dataDirs
+      .filter((dir) => existsSync(dir))
+      .flatMap((dir) => readdirSync(dir, { recursive: true, withFileTypes: true }))
+      .filter((entry) => entry.isFile() && basename(entry.parentPath) === 'saves');
+    if (!saves.length) throw new Error('No stored save to replace');
+    for (const save of saves) copyFileSync(path, join(save.parentPath, save.name));
   }
 
   async openGameFile(actor: UsesAbilities & AnswersQuestions & PerformsActivities, path: string): Promise<void> {

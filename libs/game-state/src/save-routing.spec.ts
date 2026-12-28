@@ -3,10 +3,14 @@ import {
   cancelPendingSaveCallbacks,
   finishSave,
   gameSavedCallback$,
+  isFailedSaveLoad,
+  noteEngineError,
   requestedAction$,
   resumeAfterLoad,
   saveCommandTarget,
   saveLoadedCallback$,
+  trackSaveLoad,
+  type ErrorPlace,
 } from './save-routing';
 
 beforeEach(() => {
@@ -96,5 +100,53 @@ describe('cancelPendingSaveCallbacks', () => {
     requestedAction$.set('save');
     cancelPendingSaveCallbacks();
     expect(requestedAction$.value).toBeNull();
+  });
+});
+
+describe('failed save loads', () => {
+  const at = (over: Partial<ErrorPlace>): ErrorPlace => ({
+    errorCode: 16,
+    location: '',
+    actionIndex: -1,
+    line: 0,
+    ...over,
+  });
+  const idle = { loading: false, failedAt: null };
+  const loading = { loading: true, failedAt: null };
+  const place = at({ location: 'room', line: 9 });
+
+  it('is error 16 while a save loads', () => {
+    expect(isFailedSaveLoad(at({}), loading)).toBe(true);
+    expect(isFailedSaveLoad(place, loading)).toBe(true);
+  });
+
+  it('is not error 16 outside a save load (a game file that failed to open)', () => {
+    expect(isFailedSaveLoad(at({}), idle)).toBe(false);
+  });
+
+  it("is not another error of the game's code while a save loads", () => {
+    expect(isFailedSaveLoad(at({ errorCode: 12, location: 'ol', line: 1 }), loading)).toBe(false);
+  });
+
+  it('is the same error reported again after the load, but not one from another place', () => {
+    const failed = { loading: false, failedAt: place };
+    expect(isFailedSaveLoad({ ...place }, failed)).toBe(true);
+    expect(isFailedSaveLoad(at({ location: 'room', line: 10 }), failed)).toBe(false);
+    expect(isFailedSaveLoad({ ...place, actionIndex: 2 }, failed)).toBe(false);
+    expect(isFailedSaveLoad({ ...place, errorCode: 12 }, failed)).toBe(false);
+  });
+
+  it('remembers the failed load until the next one starts', async () => {
+    await trackSaveLoad(async () => {
+      expect(noteEngineError(place)).toBe(true);
+    });
+    expect(noteEngineError(place)).toBe(true);
+    await trackSaveLoad(async () => undefined);
+    expect(noteEngineError(place)).toBe(false);
+  });
+
+  it('stops tracking a load that rejects', async () => {
+    await expect(trackSaveLoad(() => Promise.reject(new Error('x')))).rejects.toThrow('x');
+    expect(noteEngineError(at({}))).toBe(false);
   });
 });

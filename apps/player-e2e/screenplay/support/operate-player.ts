@@ -85,6 +85,8 @@ export abstract class OperatePlayer extends Ability {
    * holds across reloads of the page). Call it before startPlayer or restartPlayer to set what the player starts with.
    */
   abstract emulateColorScheme(actor: UsesAbilities & AnswersQuestions, scheme: 'light' | 'dark'): Promise<void>;
+  /** Overwrites the bytes of every stored save with the file at `path`; throws when no save is stored. */
+  abstract replaceStoredSaves(actor: UsesAbilities & AnswersQuestions, path: string): Promise<void>;
   /** Whether the app process is still running (desktop only): false once the app has exited. */
   abstract appRunning(actor: UsesAbilities & AnswersQuestions): Promise<boolean>;
   /**
