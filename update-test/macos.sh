@@ -34,6 +34,7 @@ echo "package url: $url"
 probe() { curl -sIL -H 'Accept: application/octet-stream' -A tauri/updater "$url" | tr -d '\r' | grep -iE '^HTTP|ratelimit-(limit|remaining|reset)|^content-length|retry-after' | tr '\n' ' '; echo; }
 probe
 log stream --style compact --predicate 'process == "tccd" OR process == "syspolicyd" OR process CONTAINS[c] "qspider" OR eventMessage CONTAINS "AppManagement" OR eventMessage CONTAINS "SystemPolicyAppBundles"' >"$OUT/system.log" 2>/dev/null & LOGPID=$!
+sudo fs_usage -w -f filesys qSpider >"$OUT/fs.log" 2>&1 &
 
 # 4. Second start: choose Yes, then restart when asked. Started from the shell, so its error output is kept.
 RUST_BACKTRACE=1 "$APP/Contents/MacOS/qSpider" >"$OUT/v1-output.txt" 2>&1 &
@@ -41,7 +42,9 @@ RUST_BACKTRACE=1 "$APP/Contents/MacOS/qSpider" >"$OUT/v1-output.txt" 2>&1 &
 old=$(pgrep -if "$APP/Contents/MacOS/" | tr '\n' ' '); t=$SECONDS; ui press Yes
 for _ in $(seq 120); do [ "$(version)" = "$EXPECT" ] && break; sleep 0.5; done
 [ "$(version)" = "$EXPECT" ]; check "the app is replaced by $EXPECT" $? "after $((SECONDS - t))s, $(ls $APP/Contents/MacOS)"
-echo '--- v1 output'; tail -20 "$OUT/v1-output.txt"; echo '--- after'; probe; kill $LOGPID; grep -iE 'AppManagement|SystemPolicyAppBundles|deny|denied' "$OUT/system.log" | grep -i spider | tail -8 | cut -c1-300
+echo '--- v1 output'; tail -20 "$OUT/v1-output.txt"; echo '--- after'; probe; kill $LOGPID; sudo pkill fs_usage; sleep 1
+echo '--- file operations'; grep -E 'rename|mkdir|unlink|rmdir|\[ *[0-9]+\]' "$OUT/fs.log" | grep -E 'Applications|tauri_current_app' | cut -c1-230 | head -40
+grep -iE 'AppManagement|SystemPolicyAppBundles|deny|denied' "$OUT/system.log" | grep -i spider | tail -8 | cut -c1-300
 wait_for 20 ui has 'restart the application'; shot restart-prompt; ui press Yes
 new=; for _ in $(seq 50); do for p in $(pgrep -if "$APP/Contents/MacOS/"); do [[ " $old " == *" $p "* ]] || new=$p; done; [ -n "$new" ] && break; sleep 0.5; done
 [ -n "$new" ]; check 'the new version starts by itself' $? "old: $old new: $new"
