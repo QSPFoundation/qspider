@@ -42,7 +42,7 @@ refuse_outside_private_session()
 import gi  # noqa: E402
 
 gi.require_version("Atspi", "2.0")
-from gi.repository import Atspi  # noqa: E402
+from gi.repository import Atspi, GLib  # noqa: E402
 
 APP_NAME = "qspider"
 POLL_S = 0.1
@@ -69,10 +69,29 @@ def fail_unexpected(error):
     raise SystemExit(1)
 
 
+def vanished(error):
+    # AT-SPI has no error code for this (it is the generic IPC error), only the message.
+    return "does not exist" in str(error)
+
+
+def walk(find, timeout):
+    # GTK rebuilds the chooser's tree while it is walked, so an object can be gone by the time it is
+    # read. That walk saw a tree that no longer exists: start again on the current one. Any other
+    # error, or a tree still changing at the timeout, is raised.
+    deadline = time.time() + timeout
+    while True:
+        try:
+            return find()
+        except GLib.Error as error:
+            if not vanished(error) or time.time() > deadline:
+                raise
+        time.sleep(POLL_S)
+
+
 def poll(find, timeout, what):
     deadline = time.time() + timeout
     while True:
-        found = find()
+        found = walk(find, deadline - time.time())
         if found is not None:
             return found
         if time.time() > deadline:
@@ -95,6 +114,10 @@ def descendants(node):
 
 def showing(node):
     return node.get_state_set().contains(Atspi.StateType.SHOWING)
+
+
+def dialog_open():
+    return walk(find_dialog, 1) is not None
 
 
 def find_dialog():
@@ -131,7 +154,10 @@ def do_action(node, name):
 def open_path(path, timeout):
     dialog = poll(find_dialog, timeout, "The native file dialog")
     stage("dialog")
-    widget = next((n for n in descendants(dialog) if action_index(n, "show_location") is not None), None)
+    widget = walk(
+        lambda: next((n for n in descendants(dialog) if action_index(n, "show_location") is not None), None),
+        timeout,
+    )
     if widget is None:
         fail("The file chooser exposes no show_location action")
     do_action(widget, "show_location")
@@ -149,21 +175,21 @@ def open_path(path, timeout):
     # completion, so activate until the dialog closes, at most 3 times. Before each, the entry must
     # still hold `path`: a completion that changed it would open a different file.
     for _ in range(3):
-        if find_dialog() is None:
+        if not dialog_open():
             break
         try:
             text = entry_text(entry)
         except Exception:
-            if find_dialog() is None:  # it closed between the check and the read
+            if not dialog_open():  # it closed between the check and the read
                 break
             raise
         if text != path:
             fail(f"The native file dialog changed the path {path} to {text}")
         do_action(entry, "activate")
         deadline = time.time() + 1
-        while find_dialog() is not None and time.time() < deadline:
+        while dialog_open() and time.time() < deadline:
             time.sleep(POLL_S)
-    if find_dialog() is not None:
+    if dialog_open():
         fail(f"The native file dialog did not accept {path}")
 
 
